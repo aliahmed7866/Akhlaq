@@ -4,6 +4,14 @@ import { promisify } from 'node:util';
 import { calculate, cities } from './public/engine.js';
 import { loadAssets } from './assets.mjs';
 import { downloadUrdu } from './urdu.mjs';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+if (existsSync(join(process.env.AYCF_STATE_DIR || join(homedir(), '.local/share/aycf'), 'hub-updates/akhlaq.off'))) {
+  console.log('Akhlaq is off. Use Start in Admin Hub.');
+  process.exit(0);
+}
 
 const run = promisify(execFile);
 const host = '127.0.0.1';

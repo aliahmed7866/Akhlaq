@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createServer} from 'node:net';
+import {mkdtemp, mkdir, writeFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+test('a legacy launcher cannot revive Akhlaq after a Hub Stop', async () => {
+  const state = await mkdtemp(join(tmpdir(), 'akhlaq-off-'));
+  try {
+    await mkdir(join(state, 'hub-updates'));
+    await writeFile(join(state, 'hub-updates/akhlaq.off'), '');
+    const child = spawn(process.execPath, ['server.mjs'], {env: {...process.env, AYCF_STATE_DIR: state}, stdio: 'pipe'});
+    const [code] = await once(child, 'exit');
+    assert.equal(code, 0);
+  } finally {
+    await rm(state, {recursive: true, force: true});
+  }
+});
 
 test('Hub health identifies Akhlaq on the configured port', async () => {
   const reserve = createServer();
