@@ -64,6 +64,7 @@ const server = createServer(async (request, response) => {
       }
     }
     if (request.method !== 'GET') return json(response, 405, { error: 'Method unavailable.' });
+    if (url.pathname === '/health') return json(response, 200, { ok: true, service: 'akhlaq' });
     if (url.pathname === '/api/cities') return json(response, 200, cities);
     if (url.pathname === '/api/prayers') {
       return json(response, 200, calculate(url.searchParams));
