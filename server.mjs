@@ -4,6 +4,14 @@ import { promisify } from 'node:util';
 import { calculate, cities } from './public/engine.js';
 import { loadAssets } from './assets.mjs';
 import { downloadUrdu } from './urdu.mjs';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+if (existsSync(join(process.env.AYCF_STATE_DIR || join(homedir(), '.local/share/aycf'), 'hub-updates/akhlaq.off'))) {
+  console.log('Akhlaq is off. Use Start in Admin Hub.');
+  process.exit(0);
+}
 
 const run = promisify(execFile);
 const host = '127.0.0.1';
@@ -64,6 +72,7 @@ const server = createServer(async (request, response) => {
       }
     }
     if (request.method !== 'GET') return json(response, 405, { error: 'Method unavailable.' });
+    if (url.pathname === '/health') return json(response, 200, { ok: true, service: 'akhlaq' });
     if (url.pathname === '/api/cities') return json(response, 200, cities);
     if (url.pathname === '/api/prayers') {
       return json(response, 200, calculate(url.searchParams));
