@@ -53,7 +53,7 @@ export function setupDashboard({ stored, save, navigate }) {
       return link;
     }));
   }
-  get('open-explore').addEventListener('click', () => { query.value = ''; render(); dialog.showModal(); query.focus(); });
+  get('open-explore').addEventListener('click', () => { query.value = ''; render(); dialog.showModal(); get('close-explore').focus(); });
   get('close-explore').addEventListener('click', () => dialog.close());
   query.addEventListener('input', render);
   get('clear-explore').addEventListener('click', () => { query.value = ''; render(); query.focus(); });

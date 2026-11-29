@@ -89,6 +89,8 @@ try:
         page.context.set_geolocation({'latitude':53.4808,'longitude':-2.2426,'accuracy':20})
         page.locator('#qibla-gps').click()
         expect(page.locator('#compass')).to_be_enabled()
+        expect(page.locator('#compass')).to_have_attribute('aria-pressed','true')
+        assert page.evaluate('sensorCommands.filter(Boolean).length') == 1, 'Qibla starts once after location is ready'
         assert page.evaluate('locationRequests.length') == 1
         assert page.evaluate('browserLocationCalls') == 0
         saved_location=page.evaluate("localStorage.getItem('akhlaq.settings.v1')")
@@ -116,7 +118,7 @@ try:
         page.locator('#qibla-gps').click()
         expect(page.locator('#qibla-location-status')).to_contain_text('Location updated')
         page.evaluate("document.querySelector('[name=offset-fajr]').value='0'")
-        page.locator('#compass').click()
+        expect(page.locator('#compass')).to_have_attribute('aria-pressed','true')
         assert page.evaluate('sensorCommands.at(-1)') is True
         page.evaluate("dispatchEvent(new CustomEvent('akhlaq-heading',{detail:{magneticHeading:100,headingAccuracy:5,accuracyStatus:3,beta:0,gamma:0}}))")
         expect(page.locator('#phone-heading')).not_to_have_text('—')
@@ -142,6 +144,7 @@ try:
         expect(page.locator('#needle')).to_be_hidden()
         expect(page.locator('#compass-quality')).to_have_text('Readings paused')
         assert page.evaluate('qiblaBuzzes') == 1, 'Unknown accuracy or interference must not buzz'
+        page.locator('#compass-help > summary').click()
         page.locator('#qibla-vibrate').uncheck()
         page.locator('#compass-recheck').click()
         assert page.evaluate('sensorCommands.slice(-2)') == [False,True]

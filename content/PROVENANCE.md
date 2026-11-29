@@ -67,3 +67,7 @@ The official publisher [terms](https://hadeethenc.com/en/home) were checked agai
 `data/hadith-index.json.gz` records titles, collection attribution, reviewed metadata and source-record hashes. Sixteen `data/hadith/*.json.gz` chunks retain all fifteen fields for both languages, plus complete edition notices. Each chunk has a SHA-256 digest in the index. Missing publisher explanations remain missing and are labelled accordingly; none are generated or substituted. Library records and translations remain under HadeethEnc's conditional permission, not the CC0 licence on Akhlaq's editorial metadata.
 
 Twenty cards are rendered per page. Opening a narration loads its local chunk, with a four-chunk memory cache and explicit retry. All chunks are bundled in the APK and included in the browser offline cache. Search covers Arabic/English/Urdu titles and the available references; everyday picks additionally keep their previous text search. The daily home selection stays within the original everyday narrations. Expanded source text has not received an independent scholarly review by this project.
+
+## 2.9 reader and search update
+
+The 1,018 source records and original hashes are unchanged. Full-text search metadata is derived from each unchanged Arabic, English and Urdu narration. Citations are now inside collapsed Sources panels; publisher and edition remain included when copying text. The English v1.25.0 and Urdu v1.36.0 check pages both reported current on 29 November 2026. See [research and validation](../docs/QIBLA-HADITH-2.9.md).

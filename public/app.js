@@ -260,6 +260,7 @@ function applySettings() {
     const saved = save(settingsKey, settings);
     showSchedule(data);
     settingsStatus.textContent = saved ? 'Settings saved.' : 'Settings applied for this session. Browser storage is unavailable.';
+    if (saved && location.hash === '#settings/qibla-location') location.hash = '#qibla';
   } catch (error) {
     settingsStatus.textContent = error.message;
   }
@@ -308,6 +309,7 @@ byId('gps').addEventListener('click', async () => {
     byId('city').dataset.accuracy = String(settings.locationAccuracy);
     for (const name of ['latitude', 'longitude', 'zone']) form.elements[name].value = settings[name];
     showSchedule(data);
+    if (!byId('qibla').hidden && typeof window.AkhlaqNative?.compass === 'function' && !byId('compass').disabled) byId('compass').click();
     const accuracy = settings.locationAccuracy > 0 ? ' · about ±' + (settings.locationAccuracy >= 1000 ? (settings.locationAccuracy/1000).toFixed(1)+' km' : Math.ceil(settings.locationAccuracy)+' m') : '';
     locationMessage((saved ? 'Location updated' : 'Location updated for this session; could not save on this device') + accuracy + '. Refresh after travelling.');
   } catch (error) {
@@ -400,7 +402,7 @@ function navigate() {
     }
   }
   dashboard.refresh();
-  const settingsPanels = { reminders: 'reminder-settings', prayer: 'prayer-calculation', appearance: 'reading-comfort', backup: 'backup-settings', today: 'today-preferences' };
+  const settingsPanels = { reminders: 'reminder-settings', prayer: 'prayer-calculation', appearance: 'reading-comfort', backup: 'backup-settings', today: 'today-preferences', 'qibla-location': 'manual-location' };
   if (page === 'settings' && settingsPanels[target]) {
     const panel = byId(settingsPanels[target]); panel.open = true;
     panel.querySelector('summary').focus(); panel.scrollIntoView({ block: 'start' });

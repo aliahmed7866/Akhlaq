@@ -14,7 +14,7 @@ final class CompassSensors implements SensorEventListener {
     private final Consumer<JSONObject> emit;
     private final float[] gravity = new float[3], magnetic = new float[3];
     private boolean running, fallback, gravityReady;
-    private long magneticAt, gravityAt, lastHeading;
+    private long magneticAt, gravityAt, lastHeading, lastSensorTimestamp;
     private int magneticAccuracy = SensorManager.SENSOR_STATUS_UNRELIABLE;
     private String source;
 
@@ -22,27 +22,27 @@ final class CompassSensors implements SensorEventListener {
         this.activity = activity; this.emit = emit;
         manager = activity.getSystemService(SensorManager.class);
     }
-    void stop() { running = false; manager.unregisterListener(this); }
+    void stop() { running = false; if (manager != null) manager.unregisterListener(this); }
     boolean isRunning() { return running; }
     private void issue(String value) {
         try { emit.accept(new JSONObject().put("issue", value)); } catch (JSONException ignored) { }
     }
     void start() {
-        stop(); magneticAt = gravityAt = lastHeading = 0; gravityReady = false;
+        stop(); magneticAt = gravityAt = lastHeading = lastSensorTimestamp = 0;
+        if (manager == null) { issue("unsupported"); return; } gravityReady = false;
         magneticAccuracy = SensorManager.SENSOR_STATUS_UNRELIABLE;
-        Sensor vector = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
-        if (vector == null) vector = manager.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
         Sensor magnet = manager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
-        fallback = vector == null;
-        source = fallback ? "Accelerometer + magnetometer" : vector.getType() == Sensor.TYPE_ROTATION_VECTOR ? "Fused rotation sensor" : "Geomagnetic rotation sensor";
         running = true;
-        if (!fallback) {
-            if (manager.registerListener(this, vector, SensorManager.SENSOR_DELAY_GAME)) {
+        for (int type : new int[]{Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR}) {
+            Sensor vector = manager.getDefaultSensor(type);
+            if (vector != null && manager.registerListener(this, vector, SensorManager.SENSOR_DELAY_GAME)) {
+                fallback = false;
+                source = type == Sensor.TYPE_ROTATION_VECTOR ? "Fused rotation sensor" : "Geomagnetic rotation sensor";
                 if (magnet != null) manager.registerListener(this, magnet, SensorManager.SENSOR_DELAY_UI);
                 return;
             }
-            fallback = true; source = "Accelerometer + magnetometer";
         }
+        fallback = true; source = "Accelerometer + magnetometer";
         Sensor accelerometer = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         if (magnet == null || accelerometer == null
                 || !manager.registerListener(this, magnet, SensorManager.SENSOR_DELAY_GAME)
@@ -63,7 +63,8 @@ final class CompassSensors implements SensorEventListener {
             for (int i = 0; i < 3; i++) gravity[i] = gravityReady ? gravity[i] + .18f * (event.values[i] - gravity[i]) : event.values[i];
             gravityAt = now; gravityReady = true;
         }
-        if (now - lastHeading < 70) return;
+        if (now - lastHeading < 70 || event.timestamp <= lastSensorTimestamp) return;
+        lastSensorTimestamp = event.timestamp;
         float[] matrix = new float[9], adjusted = new float[9], orientation = new float[3];
         double headingAccuracy = Double.NaN;
         int status;
@@ -87,10 +88,10 @@ final class CompassSensors implements SensorEventListener {
             JSONObject value = new JSONObject().put("magneticHeading", (Math.toDegrees(orientation[0]) + 360) % 360)
                 .put("beta", Math.toDegrees(orientation[1])).put("gamma", Math.toDegrees(orientation[2]))
                 .put("accuracyStatus", status).put("headingAccuracy", Double.isFinite(headingAccuracy) ? headingAccuracy : JSONObject.NULL)
-                .put("source", source).put("screenRotation", rotation);
+                .put("source", source).put("screenRotation", rotation).put("sampleTime", event.timestamp / 1000000.0);
             if (magneticAt != 0 && now - magneticAt <= 750) {
                 double strength = Math.sqrt(magnetic[0] * magnetic[0] + magnetic[1] * magnetic[1] + magnetic[2] * magnetic[2]);
-                value.put("magneticStrength", strength);
+                value.put("magneticStrength", strength).put("magneticAccuracy", magneticAccuracy);
             }
             emit.accept(value);
         } catch (JSONException ignored) { }

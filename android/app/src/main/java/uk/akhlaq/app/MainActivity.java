@@ -309,6 +309,14 @@ public class MainActivity extends Activity {
                 startActivity(intent);
             } catch (Exception ignored) { android.widget.Toast.makeText(MainActivity.this, "Open Android Settings → Location", android.widget.Toast.LENGTH_LONG).show(); } });
         }
+        @JavascriptInterface public void copyText(String text) {
+            if (text == null || text.length() > 100000) return;
+            runOnUiThread(() -> {
+                if (!visible) return;
+                android.content.ClipboardManager clipboard = getSystemService(android.content.ClipboardManager.class);
+                if (clipboard != null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Hadith & source", text));
+            });
+        }
         @JavascriptInterface public void compass(boolean enabled) {
             runOnUiThread(() -> { if (enabled && visible) compassSensors.start(); else compassSensors.stop(); });
         }
