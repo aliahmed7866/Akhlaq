@@ -23,11 +23,11 @@ try:
   expect(page.locator('#hadith-list > article')).to_have_count(20)
   expect(page.locator('#learn-count')).to_have_text('1,018 of 1,018 hadiths')
   assert requests==[], 'Closed cards must not fetch the full library'
-  first=page.locator('#hadith-list details').first.get_attribute('id')
+  first=page.locator('#hadith-list > article').first.get_attribute('id')
   page.locator('#hadith-next').click()
   expect(page.locator('#hadith-page')).to_have_text('Page 2 of 51')
-  assert page.locator('#hadith-list details').first.get_attribute('id')!=first
-  expect(page.locator('#hadith-list summary').first).to_be_focused()
+  assert page.locator('#hadith-list > article').first.get_attribute('id')!=first
+  expect(page.locator('#hadith-list [data-open-hadith]').first).to_be_focused()
   page.goto(base+'#learn/hadith/'+extra['id'])
   expect(page.locator('#hadith-'+extra['id']+' .hadith-translation')).to_be_visible()
   assert len(requests)==1
@@ -40,6 +40,7 @@ try:
   page.locator('[data-save-hadith="'+extra['id']+'"]').click()
   page.reload()
   expect(page.locator('[data-save-hadith="'+extra['id']+'"]')).to_have_attribute('aria-pressed','true')
+  page.locator('#hadith-back').click()
   page.locator('#learn-filters > summary').click()
   page.locator('#learn-saved-only').check()
   expect(page.locator('#learn-count')).to_have_text('1 of 1,018 hadiths')

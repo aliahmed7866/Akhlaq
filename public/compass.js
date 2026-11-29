@@ -202,6 +202,9 @@ export function setupCompass() {
     button.disabled = !valid || !Number.isFinite(declination) || !data.locationReady;
     get('qibla-location').textContent = !data.locationReady ? 'Use your location to find your Qibla.' : data.locatedAt ? 'Using your saved location · refresh after travelling.' : 'Using your saved coordinates.';
     get('qibla-location-detail').textContent = data.locationReady ? [data.locatedAt ? 'Location saved: ' + new Date(data.locatedAt).toLocaleString() : 'Manually chosen coordinates', Number.isFinite(data.locationAccuracy) && data.locationAccuracy > 0 ? 'Reported location accuracy: ' + Math.round(data.locationAccuracy) + ' m' : 'Location accuracy not reported'].join(' · ') : 'No confirmed location yet.';
+    get('qibla-setup').hidden = !!data.locationReady;
+    get('compass-stage').hidden = !data.locationReady;
+    get('compass-details').hidden = !data.locationReady;
     get('qibla-gps').classList.toggle('primary', !data.locationReady);
     get('qibla-gps').textContent = data.locationReady ? 'Refresh location' : 'Use current location';
     get('bearing').textContent = valid ? degrees(bearing) + ' true north · ' + cardinal(bearing) : 'Bearing unavailable at this location';

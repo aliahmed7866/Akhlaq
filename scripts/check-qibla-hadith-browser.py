@@ -34,6 +34,7 @@ try:
   rows=json.loads(gzip.decompress((repo/('data/hadith/'+extra['chunk']+'.json.gz')).read_bytes()))['hadiths']
   text=next(h for h in rows if h['id']==extra['id'])['translations']['en']['hadith_text']
   phrase=' '.join(text.split()[-8:])
+  page.locator('#hadith-back').click()
   page.locator('#learn-query').fill(phrase);page.locator('#learn-query').press('Enter')
   expect(page.locator('#hadith-'+extra['id'])).to_be_visible();expect(page.locator('#learn-query')).not_to_be_focused()
   page.goto(base+'#learn/hadith/missing');expect(page.locator('#hadith-route-status')).to_contain_text('not in the offline collection')

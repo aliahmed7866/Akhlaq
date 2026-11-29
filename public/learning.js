@@ -66,7 +66,8 @@ export function setupLearning({ stored, save, today }) {
   let reading = { size: ['standard','large','extra'].includes(savedReading?.size) ? savedReading.size : 'standard', arabic: savedReading?.arabic === true, last: typeof savedReading?.last === 'string' ? savedReading.last : '' };
   const topic = get('hadith-topic');
   const pageSize = 20, chunks = new Map(), pendingChunks = new Map(), searches = new Map();
-  let section = 'hadith', selected = '', lastRoute = '';
+  let section = 'hadith', selected = '', lastRoute = '', browseFocus = '';
+  let readerEntries = [];
   const language = get('hadith-language');
   const query = get('learn-query');
   const scope = get('learn-scope');
@@ -201,71 +202,93 @@ export function setupLearning({ stored, save, today }) {
     if (!row) throw Error('Missing narration');
     return {...entry, ...row};
   }
-  function renderHadiths(preserveOpen = false) {
-    const opened = new Set(preserveOpen ? [...get('hadith-list').querySelectorAll('article > details[open]')].map(d => d.id) : []);
+  function renderHadiths() {
     const needle = normaliseSearch(query.value);
     const visible = catalog.hadiths.filter(h => (scope.value !== 'featured' || h.featured)
       && (!topic.value || h.topic === topic.value)
       && (!savedOnly.checked || preferences.saved.includes(h.id))
       && matchesHadith(h, needle, searches.get(h.id)));
-    const selectedIndex = visible.findIndex(h => h.id === selected);
-    if (selectedIndex >= 0) currentPage = Math.floor(selectedIndex / pageSize);
+    const chosen = section === 'hadith' ? catalog.hadiths.find(h => h.id === selected) : null;
+    const readingMode = !!chosen;
+    get('learn').dataset.reader = String(readingMode);
+    get('hadith-browse').hidden = readingMode;
+    get('hadith-intro').hidden = readingMode;
+    get('hadith-reader-top').hidden = !readingMode;
+    get('hadith-reader-next').hidden = !readingMode;
+    readerEntries = visible.some(h => h.id === selected) ? visible : catalog.hadiths;
+    const readerIndex = readerEntries.findIndex(h => h.id === selected);
+    get('hadith-reader-position').textContent = readingMode ? (readerIndex + 1) + ' of ' + readerEntries.length.toLocaleString() : '';
+    get('hadith-read-previous').disabled = readerIndex <= 0;
+    get('hadith-read-next').disabled = readerIndex < 0 || readerIndex >= readerEntries.length - 1;
     const pages = Math.max(1, Math.ceil(visible.length / pageSize));
     currentPage = Math.max(0, Math.min(currentPage, pages - 1));
     get('learn-count').textContent = visible.length.toLocaleString() + ' of ' + catalog.hadiths.length.toLocaleString() + ' hadiths';
     get('hadith-saved-shortcut').textContent = 'Saved hadiths · ' + preferences.saved.length;
     get('hadith-saved-shortcut').setAttribute('aria-pressed', String(savedOnly.checked));
     const filters = [scope.value === 'featured' ? 'Everyday selection' : '', savedOnly.checked ? 'Saved only' : '', topic.value].filter(Boolean);
-    get('learn-filters-label').textContent = filters.length ? 'Filters · ' + filters.join(' · ') : 'Browse selection or saved';
+    get('learn-filters-label').textContent = filters.length ? 'Filters · ' + filters.join(' · ') : 'Filter hadiths';
     get('learn-empty').hidden = visible.length !== 0;
-    get('hadith-pagination').hidden = pages <= 1;
+    get('hadith-pagination').hidden = readingMode || pages <= 1;
     get('hadith-page').textContent = 'Page ' + (currentPage + 1) + ' of ' + pages;
     get('hadith-previous').disabled = currentPage === 0;
     get('hadith-next').disabled = currentPage + 1 === pages;
     get('learn-reset').hidden = !needle && !filters.length;
-    get('hadith-list').replaceChildren(...visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(h => {
-      const card = node('article', undefined, 'learning-card');
-      const detail = node('details'); detail.id = 'hadith-' + h.id; detail.open = selected === h.id || opened.has(detail.id);
-      const summary = node('summary');
+    const rows = chosen ? [chosen] : visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+    get('hadith-list').replaceChildren(...rows.map(h => {
+      const card = node('article', undefined, 'learning-card' + (readingMode ? ' hadith-reader-card' : ''));
+      card.id = 'hadith-' + h.id;
       const title = node('span', h.featured ? h.label : h.titles[preferences.language]);
       if (!h.featured) { title.lang = preferences.language; title.dir = preferences.language === 'ur' ? 'rtl' : 'ltr'; }
-      summary.append(title, node('span', h.topic || 'Read narration · source inside', 'hadith-meta'));
-      const body = node('div', undefined, 'hadith-content');
-      let ready = false, fetching = false;
-      async function fill() {
-        if (ready || fetching || !detail.open) return;
-        fetching = true; const language = preferences.language;
-        body.replaceChildren(node('p', 'Opening narration…', 'muted'));
-        try {
-          const record = await recordFor(h);
-          if (!detail.isConnected || language !== preferences.language) return;
-          body.replaceChildren(sourceDetails(record)); ready = true;
-          if (detail.open) rememberReading(h.id);
-        } catch {
-          if (!detail.isConnected || language !== preferences.language) return;
-          const retry = node('button', 'Retry narration'); retry.type = 'button'; retry.onclick = fill;
-          body.replaceChildren(node('p', 'This narration could not open. Try again.', 'muted'), retry);
-        } finally { fetching = false; }
+      if (readingMode) {
+        const heading = node('h3'); heading.id = 'hadith-reading-title'; heading.tabIndex = -1; heading.append(title); card.append(heading);
+        const body = node('div', undefined, 'hadith-content'); card.append(body);
+        let fetching = false;
+        async function fill() {
+          if (fetching) return;
+          fetching = true; const lang = preferences.language;
+          body.replaceChildren(node('p', 'Opening narration…', 'muted'));
+          try {
+            const record = await recordFor(h);
+            if (!card.isConnected || lang !== preferences.language) return;
+            body.replaceChildren(sourceDetails(record)); rememberReading(h.id);
+          } catch {
+            if (!card.isConnected || lang !== preferences.language) return;
+            const retry = node('button', 'Retry narration'); retry.type = 'button'; retry.onclick = fill;
+            body.replaceChildren(node('p', 'This narration could not open. Try again.', 'muted'), retry);
+          } finally { fetching = false; }
+        }
+        queueMicrotask(fill);
+      } else {
+        const open = link('', '#learn/hadith/' + h.id); open.className = 'hadith-open-link'; open.dataset.openHadith = h.id;
+        open.append(title, node('span', (h.topic ? h.topic + ' · ' : '') + 'Read hadith →', 'hadith-meta'));
+        open.addEventListener('click', () => { browseFocus = h.id; });
+        card.append(open);
       }
-      detail.addEventListener('toggle', () => { if (ready && detail.open) rememberReading(h.id); fill(); });
-      detail.append(summary, body);
       const button = node('button', preferences.saved.includes(h.id) ? 'Saved · remove' : 'Save hadith');
       button.type = 'button'; button.dataset.saveHadith = h.id;
       button.setAttribute('aria-pressed', String(preferences.saved.includes(h.id)));
       button.addEventListener('click', () => {
         const saved = preferences.saved.includes(h.id) ? preferences.saved.filter(id => id !== h.id) : [...preferences.saved, h.id];
         if (remember({ ...preferences, saved })) {
-          if (savedOnly.checked) {
-            renderHadiths(true);
-            (get('hadith-list').querySelector('button') || get('learn-clear')).focus();
-          } else { button.textContent = saved.includes(h.id) ? 'Saved · remove' : 'Save hadith'; button.setAttribute('aria-pressed', String(saved.includes(h.id))); get('hadith-saved-shortcut').textContent = 'Saved hadiths · ' + saved.length; }
+          if (savedOnly.checked && !readingMode) {
+            renderHadiths();
+            (get('hadith-list').querySelector('[data-save-hadith]') || get('learn-clear')).focus();
+          } else {
+            button.textContent = saved.includes(h.id) ? 'Saved · remove' : 'Save hadith';
+            button.setAttribute('aria-pressed', String(saved.includes(h.id)));
+            get('hadith-saved-shortcut').textContent = 'Saved hadiths · ' + saved.length;
+          }
         }
       });
-      card.append(detail, button);
-      if (detail.open) queueMicrotask(fill);
+      card.append(button);
       return card;
     }));
   }
+  get('hadith-back').addEventListener('click', () => { location.hash = '#learn/hadith'; });
+  for (const [id, delta] of [['hadith-read-previous', -1], ['hadith-read-next', 1]]) get(id).addEventListener('click', () => {
+    const index = readerEntries.findIndex(h => h.id === selected), next = readerEntries[index + delta];
+    if (next) location.hash = '#learn/hadith/' + next.id;
+  });
   function renderPractices() {
     get('practice-ideas').replaceChildren(...content.practices.map(p => {
       const card = node('article', undefined, 'learning-card');
@@ -331,6 +354,7 @@ export function setupLearning({ stored, save, today }) {
     get('daily-practice-evidence').href = '#learn/hadith/' + practice.hadith;
   }
   async function navigate(page) {
+    clearTimeout(searchTimer);
     if (page !== 'learn' || !await load()) return;
     if (location.hash.slice(1).split('/')[0] !== 'learn') return;
     const [, requested, id = ''] = location.hash.slice(1).split('/');
@@ -338,14 +362,15 @@ export function setupLearning({ stored, save, today }) {
     selected = id;
     const found = !id || (section === 'stories' ? content.stories : catalog.hadiths).some(item => item.id === id);
     get('hadith-route-status').textContent = found ? '' : 'That narration is not in the offline collection. Browse or search below.';
-    if (selected) { topic.value = ''; query.value = ''; scope.value = 'all'; currentPage = 0; savedOnly.checked = false; }
+    if (lastRoute !== location.hash) get('learn-status').textContent = '';
     render();
     if (lastRoute !== location.hash) {
-      const target = selected ? get((section === 'stories' ? 'story-' : 'hadith-') + selected)?.querySelector('summary') : get('learn-' + section).querySelector('h2');
+      const target = selected ? (section === 'stories' ? get('story-' + selected)?.querySelector('summary') : get('hadith-reading-title')) : (section === 'hadith' && browseFocus ? get('hadith-' + browseFocus)?.querySelector('[data-open-hadith]') : null) || get('learn-' + section).querySelector('h2');
       if (target) {
-        if (target.tagName !== 'SUMMARY') target.tabIndex = -1;
+        if (!['SUMMARY', 'A'].includes(target.tagName)) target.tabIndex = -1;
         target.focus({ preventScroll: true });
-        if (lastRoute || selected) target.scrollIntoView({ block: 'start' });
+        if (selected && section === 'hadith') get('learn').scrollIntoView({block:'start'});
+        else if (lastRoute) target.scrollIntoView({ block: 'start' });
       }
       lastRoute = location.hash;
     }
@@ -358,7 +383,7 @@ export function setupLearning({ stored, save, today }) {
   function searchNow() { clearTimeout(searchTimer); if (collection) { selected = ''; currentPage = 0; get('hadith-route-status').textContent = ''; renderHadiths(); } }
   query.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(searchNow, 140); });
   for (const control of [scope, savedOnly, topic]) control.addEventListener('change', searchNow);
-  function showResults() { searchNow(); query.blur(); const first = get('hadith-list').querySelector('summary'); if (first) { first.focus(); first.scrollIntoView({block:'start'}); } }
+  function showResults() { searchNow(); query.blur(); const first = get('hadith-list').querySelector('[data-open-hadith]'); if (first) { first.focus(); first.scrollIntoView({block:'start'}); } }
   query.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); showResults(); } });
   get('hadith-search-go').addEventListener('click', showResults);
   function clearFilters() { clearTimeout(searchTimer); topic.value = ''; selected = ''; query.value = ''; scope.value = 'all'; currentPage = 0; savedOnly.checked = false; if (collection) renderHadiths(); query.focus(); }
@@ -370,7 +395,7 @@ export function setupLearning({ stored, save, today }) {
   });
   for (const [id, delta] of [['hadith-previous', -1], ['hadith-next', 1]]) get(id).addEventListener('click', () => {
     selected = ''; currentPage += delta; renderHadiths();
-    const first = get('hadith-list').querySelector('summary');
+    const first = get('hadith-list').querySelector('[data-open-hadith]');
     first?.focus(); first?.scrollIntoView({block:'start'});
   });
   get('learn-retry').addEventListener('click', async () => { await refreshDaily(); navigate('learn'); });

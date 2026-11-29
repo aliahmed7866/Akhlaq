@@ -35,6 +35,7 @@ jobs:
         run: |
           python -m pip install playwright==1.62.0
           python -m playwright install --with-deps chromium
+          python scripts/check-streamlined-browser.py
           python scripts/check-qibla-hadith-browser.py
           python scripts/check-daily-experience-browser.py
           python scripts/check-practice-browser.py

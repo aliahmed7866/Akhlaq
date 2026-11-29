@@ -709,3 +709,35 @@ body.keyboard-open .tab-bar, body.keyboard-open .mini-player { display: none; }
 #hadith-search-help { grid-column: 1 / -1; font-size: .8rem; }
 #hadith-resume { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 #hadith-list > article > details:not([open]) > summary > span:first-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 2.10: fewer competing controls, with a focused narration reader. */
+.intro { padding-block: 1.4rem 1rem; }
+.intro h1 { font-size: 1.9rem; }
+.intro .welcome-label { display: none; }
+#daily-hadith-text { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+#learn-status:empty, #hadith-route-status:empty, .hadith-copy-status:empty { display: none; }
+#learn .card-head { margin-bottom: .8rem; }
+#learn-title { font-size: 2rem; }
+#hadith-browse .learning-filters { display: block; padding: 0; margin-block: .75rem; background: none; }
+#hadith-search-help { margin-top: .4rem; }
+#learn-filters { margin-top: .6rem; padding-top: .2rem; }
+#hadith-reading-controls { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .6rem; align-items: start; margin-block: .7rem; }
+#hadith-reading-controls > details { margin-top: 0; }
+#hadith-reading-controls > details[open] { grid-column: 1 / -1; }
+#hadith-reading-controls summary { font-size: .86rem; }
+#hadith-reader-top { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+#hadith-reader-next { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .6rem; margin-block: 1rem; }
+#learn[data-reader="true"] > .card-head, #learn[data-reader="true"] > .learn-nav, #learn[data-reader="true"] > .learning-method, #learn[data-reader="true"] > #learn-more { display: none; }
+#learn[data-reader="true"] .hadith-reader-card { margin-top: .7rem; background: none; border: 0; padding: 0; }
+.hadith-reader-card h3 { font-size: 1.25rem; line-height: 1.5; color: var(--text); }
+.hadith-open-link { display: block; min-height: 48px; text-decoration: none; padding: .3rem 0; }
+.hadith-open-link > span:first-child { color: var(--green); font-weight: 650; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hadith-open-link .hadith-meta { display: block; margin-top: .35rem; }
+#hadith-list .learning-card { margin-block: .6rem; }
+#hadith-list .learning-card > button { font-size: .85rem; }
+#hadith-resume { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#learn[data-reader="true"] #hadith-reading-controls { margin-top: 0; }
+@media (max-width: 360px) { #hadith-reading-controls { grid-template-columns: minmax(0,1fr); } }
+
+.qibla-setup { padding: 1rem; border-radius: 14px; background: var(--deep); }
+.qibla-setup .small-button { margin-top: .8rem; }

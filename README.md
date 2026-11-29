@@ -1,5 +1,9 @@
 # Akhlaq
 
+## 2.10.0 — Simpler navigation and focused reading
+
+Hadith opens in a dedicated reading view with Previous, Next and Back to results. Search, filters and your results page stay in place. Learn has fewer competing controls, Today is more compact, Explore opens without the keyboard, and first-time Qibla setup guides you through location before showing the dial. Sources remain collapsed and available when needed. See [changes and validation](docs/STREAMLINED-2.10.md).
+
 ## 2.9.0 — Clearer Qibla and a more useful Hadith reader
 
 A labelled gold Kaaba marker, visible alignment guide and stronger sensor checks make Qibla easier to follow. Hadith now includes full narration search across Arabic, English and Urdu, everyday topic filters, saved reading position, size/Arabic preferences and copying with citations. Sources stay collapsed until opened. See [changes, sources and validation](docs/QIBLA-HADITH-2.9.md).
@@ -54,7 +58,7 @@ See [content provenance and reuse conditions](content/PROVENANCE.md) and the [us
 
 ## Qibla
 
-The dial shows the true-north bearing and approximate distance to the Kaaba. Where the magnetic model is valid, it also shows the bearing for a magnetic compass. Tap **Start live compass** and hold the phone screen-up. Follow the left or right instruction and hold steady until the dial turns green. Move away from metal and magnetic cases if the heading jumps. The live compass requires usable absolute-orientation readings from the browser and phone.
+Set your location before using the dial. Getting your location on the Android Qibla screen starts the compass automatically; otherwise tap **Start compass**. Hold the phone flat, screen-up, and follow the left/right instruction to bring the gold QIBLA marker to the top guide. Reliable alignment shows a check mark and optional one-time vibration. Direction details includes the true-north bearing, approximate distance to the Kaaba and, where supported, magnetic correction. Move away from metal and magnetic cases if the heading jumps. The live compass requires usable north-referenced readings from the browser and phone.
 
 ## Browser and Termux location
 

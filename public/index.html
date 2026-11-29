@@ -79,7 +79,7 @@
       </details>
     </section>
     <nav class="home-shortcuts" data-page="home" aria-label="Daily tools">
-      <a class="small-button" href="#quran"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><strong>Quran</strong><span>Read &amp; listen</span></a>
+      <a class="small-button" href="#learn/hadith"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><strong>Hadith</strong><span>Read &amp; reflect</span></a>
       <a class="small-button" href="#dhikr"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="10" r="6"/><path d="M12 16v5m-3-2 3-3 3 3"/><circle cx="12" cy="10" r="2"/></svg><strong>Dhikr</strong><span>A quiet moment</span></a>
       <a class="small-button" href="#essentials/duas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v8l5 7h6l5-7V4M4 9l4 3 2 4m10-7-4 3-2 4M9 19v3m6-3v3"/></svg><strong>Duas</strong><span>Words for your day</span></a>
       <a class="small-button" href="#essentials/calendar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 4h2m4 0h2"/></svg><strong>Calendar</strong><span>Dates &amp; reflections</span></a>
@@ -113,34 +113,39 @@
     </section>
     <section data-page="home" data-home-card="hadith" class="card daily-hadith" aria-labelledby="daily-hadith-title">
       <div class="card-head"><div><h2 id="daily-hadith-title">Hadith of the day</h2></div></div>
-      <details class="daily-source"><summary>Sources</summary><p id="daily-hadith-reference"></p><a id="daily-hadith-source" target="_blank" rel="noopener noreferrer">Open publisher source ↗</a></details><p id="daily-hadith-text" class="source-text">Loading the selected hadith…</p>
-      <a id="daily-hadith-open" class="small-button" href="#learn">Read Arabic, explanation &amp; sources</a>
+      <p id="daily-hadith-text" class="source-text">Loading the selected hadith…</p>
+      <details class="daily-source"><summary>Sources</summary><p id="daily-hadith-reference"></p><a id="daily-hadith-source" target="_blank" rel="noopener noreferrer">Open publisher source ↗</a></details><a id="daily-hadith-open" class="small-button" href="#learn">Read hadith →</a>
     </section>
 
     <section id="learn" data-page="learn" class="card learning" aria-labelledby="learn-title" hidden>
-      <div class="card-head"><div><h1 id="learn-title">Learn &amp; practise</h1><p>Small steps, with sources you can check.</p></div></div>
-      <nav class="topic-shortcuts" aria-label="More to explore"><a href="#essentials/duas">Duas</a><a href="#essentials/kalimat">Six kalimat</a><a href="#essentials/pillars">Pillars</a><a href="#essentials/calendar">Calendar</a></nav><nav class="learn-nav" aria-label="Learning topics">
+      <div class="card-head"><div><h1 id="learn-title">Learn</h1></div></div>
+      <nav class="learn-nav" aria-label="Learning topics">
         <a href="#learn/hadith" data-learn="hadith" aria-current="page">Hadith</a>
-        <a href="#learn/practices" data-learn="practices">Daily practices</a>
-        <a href="#learn/stories" data-learn="stories">Prophets</a>
+        <a href="#learn/practices" data-learn="practices">Routines</a>
+        <a href="#learn/stories" data-learn="stories">Stories</a>
       </nav>
       <p id="learn-status" role="status"></p><button id="learn-retry" type="button" hidden>Retry loading</button>
       <div id="learn-hadith">
-        <h2>Hadith library</h2><p class="muted">Arabic, English and Urdu · available offline</p>
+        <div id="hadith-intro"><h2>Hadith library</h2><p class="muted">Read offline in Arabic, English or Urdu.</p></div>
+        <div id="hadith-reader-top" hidden><button id="hadith-back" type="button">← Back to results</button><span id="hadith-reader-position" class="muted"></span></div>
+        <div id="hadith-browse">
         <a id="hadith-resume" class="small-button" hidden>Continue reading</a><div class="learning-filters">
           <div class="hadith-search-row"><label class="field">Find a hadith<input id="learn-query" type="search" maxlength="120" placeholder="Search words, a topic or reference" enterkeyhint="search" aria-describedby="hadith-search-help" dir="auto"></label><button id="hadith-search-go" type="button" aria-label="Show search results">Go</button></div>
           <p id="hadith-search-help" class="muted">Full-text search in all three languages, or try Bukhari 6114.</p>
-          <label class="field">Hadith translation<select id="hadith-language"><option value="en">English</option><option value="ur">Urdu · اردو</option></select></label>
+
           <details id="learn-filters" class="utility-panel">
-            <summary id="learn-filters-label">Browse selection or saved</summary>
+            <summary id="learn-filters-label">Filter hadiths</summary>
             <label class="field">Browse<select id="learn-scope"><option value="all">Full library</option><option value="featured">Everyday selection · 12</option></select></label>
             <label class="field">Everyday topic<select id="hadith-topic"><option value="">All topics</option></select></label><label class="check-option"><input id="learn-saved-only" type="checkbox"> Saved hadiths only</label>
-          </details><details class="utility-panel"><summary>Reading options</summary><label class="field">Narration text size<select id="hadith-size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></label><label class="check-option"><input id="hadith-arabic" type="checkbox"> Always show Arabic text</label><p class="muted">Sources stay one tap away. Copying a narration includes its citation.</p></details>
+          </details>
         </div>
         <div class="results-toolbar"><p id="learn-count" class="muted" role="status"></p><button id="hadith-saved-shortcut" type="button" aria-pressed="false">Saved hadiths · 0</button><button id="learn-reset" type="button" hidden>Clear filters</button></div>
         <div id="learn-empty" hidden><p>No matching hadiths. Try another phrase or clear your filters.</p><button id="learn-clear" type="button">Clear filters</button></div>
+        </div>
+        <div id="hadith-reading-controls"><label class="field">Language<select id="hadith-language"><option value="en">English</option><option value="ur">Urdu · اردو</option></select></label><details class="utility-panel"><summary>Reading options</summary><label class="field">Narration text size<select id="hadith-size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></label><label class="check-option"><input id="hadith-arabic" type="checkbox"> Always show Arabic text</label><p class="muted">Sources stay one tap away. Copying a narration includes its citation.</p></details></div>
         <p id="hadith-route-status" class="muted" role="status"></p><div id="hadith-list" data-size="standard"></div><div id="hadith-pagination" class="reader-pagination" hidden><button id="hadith-previous" type="button">Previous page</button><span id="hadith-page" class="muted" role="status"></span><button id="hadith-next" type="button">Next page</button></div>
       </div>
+      <div id="hadith-reader-next" class="reader-pagination" hidden><button id="hadith-read-previous" type="button">← Previous hadith</button><button id="hadith-read-next" type="button">Next hadith →</button></div>
       <div id="learn-practices" hidden><h2>A practice you can return to</h2><p>Choose one manageable action and connect it to a familiar moment. Your choice stays on Today until you change it. These ideas add no prescribed counts or special rewards.</p><div id="practice-ideas"></div></div>
       <div id="learn-stories" hidden><h2>Stories of the Prophets</h2><p>Brief English summaries of Quran passages. Open the cited verses to read the Arabic, English or Urdu in context.</p><div id="prophet-stories"></div></div>
       <details class="learning-method"><summary>Sources, editions &amp; accuracy</summary>
@@ -152,6 +157,7 @@
         <details><summary>Publisher edition notices</summary><pre id="learning-editions"></pre></details>
         <p>Report translation corrections to <a href="https://hadeethenc.com/en/home/contact" target="_blank" rel="noopener noreferrer">HadeethEnc</a>. Report an app reference or summary issue through <a href="https://github.com/aliahmed7866/Akhlaq/issues" target="_blank" rel="noopener noreferrer">Akhlaq support</a>. Please do not post private reflections.</p>
       </details>
+      <details id="learn-more" class="utility-panel"><summary>Duas, kalimat &amp; more</summary><nav class="topic-shortcuts" aria-label="More to explore"><a href="#essentials/duas">Duas</a><a href="#essentials/kalimat">Six kalimat</a><a href="#essentials/pillars">Pillars</a><a href="#essentials/calendar">Calendar</a></nav></details>
     </section>
     <section id="essentials" data-page="essentials" class="card" hidden>
 <a class="back-link" href="#learn">← Learn &amp; practise</a><h1>Your daily companion</h1><p>A little learning, at your own pace.</p>
@@ -265,7 +271,8 @@
       <section id="qibla" data-page="qibla" hidden class="card" aria-labelledby="qibla-title">
         <div class="card-head"><div><h2 id="qibla-title">Find your Qibla</h2><p id="qibla-location">Use your location to begin.</p></div><button id="qibla-gps" type="button">Use current location</button></div>
         <p id="qibla-location-status" class="muted" role="status"></p>
-        <div class="compass-stage">
+        <div id="qibla-setup" class="qibla-setup"><p>Set your location, then hold your phone flat to find the direction.</p><a class="small-button" href="#settings/qibla-location">Enter location manually</a></div>
+        <div class="compass-stage" id="compass-stage">
           <div class="compass-actions"><button id="compass" type="button" class="primary" aria-pressed="false" disabled>Start compass</button><button id="compass-recheck" type="button" hidden>Recheck</button></div>
           <p class="compass-top">↑ Point this end of your phone towards Qibla</p>
           <div class="dial" id="compass-dial" aria-hidden="true" data-live="false">
@@ -280,10 +287,11 @@
           <p id="compass-quality" class="quality-badge">Compass off</p>
           <p id="compass-note" class="compass-note muted" role="status">Start the compass, then point the top of your phone towards the arrow.</p>
         </div>
+        <details id="compass-help">
+          <summary>Compass help &amp; options</summary>
         <label class="check-option qibla-vibration"><input id="qibla-vibrate" type="checkbox" checked> Buzz when facing Qibla</label>
         <p id="qibla-vibration-help" class="muted"></p>
-        <details id="compass-help">
-          <summary>Calibration &amp; help</summary>
+
           <ol class="compass-help"><li>Remove magnetic cases. Move away from metal, speakers and chargers.</li><li>Slowly trace a figure eight with your phone.</li><li>Hold it flat, screen up. Tap Recheck and turn slowly.</li></ol>
           <p class="muted">A steady reading can still be wrong near interference. GPS finds your position; the phone sensor finds your direction. Compare with a trusted compass or the direction at your local prayer space.</p>
         </details>
