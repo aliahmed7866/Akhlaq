@@ -48,6 +48,7 @@ tasks.register('prepareWeb', Exec) {
     inputs.dir '../../data'
     inputs.file '../../scripts/prepare-android.mjs'
     inputs.file '../../urdu.mjs'
+    inputs.file '../../hadith-assets.mjs'
     outputs.dir 'build/generated/assets'
     outputs.dir 'build/generated/akhlaq-res'
 }

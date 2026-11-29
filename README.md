@@ -1,5 +1,9 @@
 # Akhlaq
 
+## 2.9.0 — Clearer Qibla and a more useful Hadith reader
+
+A labelled gold Kaaba marker, visible alignment guide and stronger sensor checks make Qibla easier to follow. Hadith now includes full narration search across Arabic, English and Urdu, everyday topic filters, saved reading position, size/Arabic preferences and copying with citations. Sources stay collapsed until opened. See [changes, sources and validation](docs/QIBLA-HADITH-2.9.md).
+
 A standalone Android app for prayer times, Qibla, Quran reading and listening, and daily practice. This branch builds an independent APK and production App Bundle; no Termux server is needed for the Android app. An optional browser/Termux version is also included.
 
 Version 2.7.0 release preparation: [build and submission status](docs/PLAY-READINESS-2.7.md), [Play release guide](store/RELEASE.md) and [Android installation](android/README.md). An unsigned bundle is for inspection and cannot be submitted to Google Play.

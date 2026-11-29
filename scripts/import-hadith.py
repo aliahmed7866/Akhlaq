@@ -86,6 +86,7 @@ for offset in range(0, len(ordered), 64):
             'titles': {'en': translations['en']['title'], 'ur': translations['ur']['title'], 'ar': translations['en']['title_ar']},
             'topic': metadata.get('topic', ''), 'bukhari': metadata.get('bukhari'),
             'collection': 'Bukhari & Muslim' if all(r['takhrij_ar'] == 'متفق عليه' for r in translations.values()) else 'Bukhari',
+            'searchText': [translations['en']['hadith_text_ar'], translations['en']['hadith_text'], translations['ur']['hadith_text']],
             'sourceRecordSha256': digest})
         entries.append({'id': id, 'sourceRecordSha256': digest, 'translations': translations})
     body = json.dumps({'schema':1, 'editions':editions, 'hadiths':entries}, ensure_ascii=False, separators=(',',':')).encode()

@@ -112,8 +112,8 @@
       <div class="reader-actions"><a id="daily-practice-open" class="small-button" href="#practice">Open practice</a><a id="daily-practice-evidence" class="small-button" href="#learn">Read the evidence</a><a class="small-button" href="#learn/practices">Choose a routine</a></div>
     </section>
     <section data-page="home" data-home-card="hadith" class="card daily-hadith" aria-labelledby="daily-hadith-title">
-      <div class="card-head"><div><h2 id="daily-hadith-title">Hadith of the day</h2><p id="daily-hadith-reference"></p></div></div>
-      <p id="daily-hadith-text" class="source-text">Loading the selected hadith…</p>
+      <div class="card-head"><div><h2 id="daily-hadith-title">Hadith of the day</h2></div></div>
+      <details class="daily-source"><summary>Sources</summary><p id="daily-hadith-reference"></p><a id="daily-hadith-source" target="_blank" rel="noopener noreferrer">Open publisher source ↗</a></details><p id="daily-hadith-text" class="source-text">Loading the selected hadith…</p>
       <a id="daily-hadith-open" class="small-button" href="#learn">Read Arabic, explanation &amp; sources</a>
     </section>
 
@@ -127,19 +127,19 @@
       <p id="learn-status" role="status"></p><button id="learn-retry" type="button" hidden>Retry loading</button>
       <div id="learn-hadith">
         <h2>Hadith library</h2><p class="muted">Arabic, English and Urdu · available offline</p>
-        <div class="learning-filters">
-          <label class="field">Find a hadith<input id="learn-query" type="search" maxlength="120" placeholder="Words or Bukhari 6114" aria-describedby="hadith-search-help" dir="auto"></label>
-          <p id="hadith-search-help" class="muted">Try Bukhari 6114 or HadeethEnc 5351. Search title words in any order, or the references shown on each card.</p>
+        <a id="hadith-resume" class="small-button" hidden>Continue reading</a><div class="learning-filters">
+          <div class="hadith-search-row"><label class="field">Find a hadith<input id="learn-query" type="search" maxlength="120" placeholder="Search words, a topic or reference" enterkeyhint="search" aria-describedby="hadith-search-help" dir="auto"></label><button id="hadith-search-go" type="button" aria-label="Show search results">Go</button></div>
+          <p id="hadith-search-help" class="muted">Full-text search in all three languages, or try Bukhari 6114.</p>
           <label class="field">Hadith translation<select id="hadith-language"><option value="en">English</option><option value="ur">Urdu · اردو</option></select></label>
           <details id="learn-filters" class="utility-panel">
             <summary id="learn-filters-label">Browse selection or saved</summary>
             <label class="field">Browse<select id="learn-scope"><option value="all">Full library</option><option value="featured">Everyday selection · 12</option></select></label>
-            <label class="check-option"><input id="learn-saved-only" type="checkbox"> Saved hadiths only</label>
-          </details>
+            <label class="field">Everyday topic<select id="hadith-topic"><option value="">All topics</option></select></label><label class="check-option"><input id="learn-saved-only" type="checkbox"> Saved hadiths only</label>
+          </details><details class="utility-panel"><summary>Reading options</summary><label class="field">Narration text size<select id="hadith-size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></label><label class="check-option"><input id="hadith-arabic" type="checkbox"> Always show Arabic text</label><p class="muted">Sources stay one tap away. Copying a narration includes its citation.</p></details>
         </div>
         <div class="results-toolbar"><p id="learn-count" class="muted" role="status"></p><button id="hadith-saved-shortcut" type="button" aria-pressed="false">Saved hadiths · 0</button><button id="learn-reset" type="button" hidden>Clear filters</button></div>
         <div id="learn-empty" hidden><p>No matching hadiths. Try another phrase or clear your filters.</p><button id="learn-clear" type="button">Clear filters</button></div>
-        <div id="hadith-list"></div><div id="hadith-pagination" class="reader-pagination" hidden><button id="hadith-previous" type="button">Previous page</button><span id="hadith-page" class="muted" role="status"></span><button id="hadith-next" type="button">Next page</button></div>
+        <p id="hadith-route-status" class="muted" role="status"></p><div id="hadith-list" data-size="standard"></div><div id="hadith-pagination" class="reader-pagination" hidden><button id="hadith-previous" type="button">Previous page</button><span id="hadith-page" class="muted" role="status"></span><button id="hadith-next" type="button">Next page</button></div>
       </div>
       <div id="learn-practices" hidden><h2>A practice you can return to</h2><p>Choose one manageable action and connect it to a familiar moment. Your choice stays on Today until you change it. These ideas add no prescribed counts or special rewards.</p><div id="practice-ideas"></div></div>
       <div id="learn-stories" hidden><h2>Stories of the Prophets</h2><p>Brief English summaries of Quran passages. Open the cited verses to read the Arabic, English or Urdu in context.</p><div id="prophet-stories"></div></div>
@@ -266,24 +266,24 @@
         <div class="card-head"><div><h2 id="qibla-title">Find your Qibla</h2><p id="qibla-location">Use your location to begin.</p></div><button id="qibla-gps" type="button">Use current location</button></div>
         <p id="qibla-location-status" class="muted" role="status"></p>
         <div class="compass-stage">
-          <p class="compass-top muted">Top of your phone ↑</p>
+          <div class="compass-actions"><button id="compass" type="button" class="primary" aria-pressed="false" disabled>Start compass</button><button id="compass-recheck" type="button" hidden>Recheck</button></div>
+          <p class="compass-top">↑ Point this end of your phone towards Qibla</p>
           <div class="dial" id="compass-dial" aria-hidden="true" data-live="false">
             <div class="aim-mark"></div>
             <div id="dial-rose" class="dial-rose">
               <span class="point north">N</span><span class="point east">E</span>
               <span class="point south">S</span><span class="point west">W</span>
             </div>
-            <div id="needle" class="needle" hidden></div><div class="dial-centre"></div>
+            <div id="needle" class="needle" hidden><div class="qibla-marker"><svg viewBox="0 0 32 32" width="32" height="32" fill="none"><path d="M5 9 17 4l10 5v18L16 31 5 26Z" fill="#181d22"/><path d="m5 13 11 4 11-4v5l-11 4-11-4Z" fill="#f7cb65"/><path d="M16 17v14M5 9l11 4 11-4" stroke="#fff" stroke-width="1.5"/></svg><strong>QIBLA</strong></div></div><div class="dial-centre"><span id="compass-centre">You</span></div>
           </div>
-          <p id="compass-turn" class="compass-direction">—</p>
+          <p id="compass-turn" class="compass-direction">Start to find Qibla</p><p class="compass-legend">Move the <strong>gold QIBLA marker</strong> to the top guide.</p>
           <p id="compass-quality" class="quality-badge">Compass off</p>
-          <div class="compass-actions"><button id="compass" type="button" class="primary" aria-pressed="false" disabled>Start compass</button><button id="compass-recheck" type="button" hidden>Recheck</button></div>
           <p id="compass-note" class="compass-note muted" role="status">Start the compass, then point the top of your phone towards the arrow.</p>
         </div>
         <label class="check-option qibla-vibration"><input id="qibla-vibrate" type="checkbox" checked> Buzz when facing Qibla</label>
         <p id="qibla-vibration-help" class="muted"></p>
-        <details>
-          <summary>Improve the reading</summary>
+        <details id="compass-help">
+          <summary>Calibration &amp; help</summary>
           <ol class="compass-help"><li>Remove magnetic cases. Move away from metal, speakers and chargers.</li><li>Slowly trace a figure eight with your phone.</li><li>Hold it flat, screen up. Tap Recheck and turn slowly.</li></ol>
           <p class="muted">A steady reading can still be wrong near interference. GPS finds your position; the phone sensor finds your direction. Compare with a trusted compass or the direction at your local prayer space.</p>
         </details>
@@ -291,8 +291,8 @@
           <summary>Direction details</summary>
           <p class="bearing" id="bearing">—</p><p id="magnetic" class="compass-note muted" hidden></p><p id="qibla-distance" class="compass-note muted"></p>
           <dl class="compass-readout"><div><dt>Phone heading</dt><dd id="phone-heading">—</dd></div><div><dt>Sensor</dt><dd id="compass-source">Not started</dd></div></dl>
-          <p class="muted">True-north correction uses the bundled World Magnetic Model. Accuracy estimates come from the device when available; they do not include every local source of error.</p>
-        </details>
+          <p id="qibla-location-detail" class="muted"></p><p class="muted">True-north correction uses the bundled World Magnetic Model. Accuracy estimates come from the device when available; they do not include every local source of error.</p>
+        </details><details class="utility-panel"><summary>Sources &amp; compass method</summary><p>The bearing is calculated locally from your coordinates to the Kaaba. Magnetic north is corrected with the bundled World Magnetic Model.</p><p><a href="https://developer.android.com/develop/sensors-and-location/sensors/sensors_position" target="_blank" rel="noopener noreferrer">Android compass sensors ↗</a> · <a href="https://www.ncei.noaa.gov/products/world-magnetic-model" target="_blank" rel="noopener noreferrer">World Magnetic Model ↗</a> · <a href="https://github.com/batoulapps/adhan-js" target="_blank" rel="noopener noreferrer">Bearing calculation ↗</a></p><p>GPS accuracy and sensor estimates do not account for every source of interference. A phone compass is a guide, not a precision instrument.</p></details>
       </section>
       <section id="practice" data-page="practice" hidden class="card" aria-labelledby="practice-title">
         <div class="card-head"><div><h2 id="practice-title">Daily practice</h2><p id="practice-date"></p></div></div>

@@ -31,7 +31,9 @@ try:
   page.goto(base+'#learn/hadith/'+extra['id'])
   expect(page.locator('#hadith-'+extra['id']+' .hadith-translation')).to_be_visible()
   assert len(requests)==1
-  expect(page.locator('#hadith-'+extra['id'])).to_contain_text('HadeethEnc '+extra['id'])
+  expect(page.locator('#hadith-'+extra['id']+' .hadith-sources')).not_to_have_attribute('open','')
+  page.locator('#hadith-'+extra['id']+' .hadith-sources > summary').click()
+  expect(page.locator('#hadith-'+extra['id']+' .hadith-sources')).to_contain_text(extra['id'] + ' (not a Bukhari number)')
   assert page.locator('#hadith-'+extra['id']+' a[href^="https://sunnah.com"]').count()==0
   page.locator('#hadith-language').select_option('ur')
   expect(page.locator('#hadith-'+extra['id']+' .hadith-translation')).to_have_attribute('lang','ur')

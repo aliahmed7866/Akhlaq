@@ -60,6 +60,7 @@ try:
         expect(page.locator('#daily-practice-title')).to_have_text('Read a little Quran')
         page.goto(base + '#learn/stories/yusuf')
         expect(page.locator('#story-yusuf')).to_have_attribute('open', '')
+        page.locator('#story-yusuf .story-sources > summary').first.click()
         page.locator('#story-yusuf a').first.click()
         expect(page.locator('#quran')).to_be_visible()
         assert page.url.endswith('#quran/12:89')

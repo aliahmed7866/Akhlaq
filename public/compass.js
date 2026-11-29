@@ -55,7 +55,7 @@ export function readHeading(event, rotation, declination, expectedStrength = nul
   const apple = Number.isFinite(webkitCompassHeading) && webkitCompassHeading >= 0;
   if (!android && !apple && (!absolute || ![alpha, beta, gamma].every(Number.isFinite))) return null;
   if (!Number.isFinite(declination)) return { issue: 'correction' };
-  if (android && (!Number.isFinite(event.accuracyStatus) || event.accuracyStatus < 2)) return { issue: 'calibration' };
+  if (android && (!Number.isFinite(event.accuracyStatus) || event.accuracyStatus < 2 || (Number.isFinite(event.magneticAccuracy) && event.magneticAccuracy < 2))) return { issue: 'calibration' };
   const strength = event.magneticStrength;
   if (Number.isFinite(strength) && (strength < 10 || strength > 100 || (Number.isFinite(expectedStrength) && Math.abs(strength - expectedStrength) > Math.max(15, expectedStrength * .35)))) return { issue: 'interference' };
   const accuracy = android ? event.headingAccuracy : apple ? webkitCompassAccuracy : null;
@@ -97,18 +97,22 @@ export function setupCompass() {
     catch { get('qibla-vibration-help').textContent = 'Applied for now; this preference could not be saved.'; }
   });
   let position, listening = false, promptPending = false, heading = null, previousTime = 0;
-  let initialTimer, staleTimer, absoluteReceived = false, rotation;
+  let initialTimer, staleTimer, absoluteReceived = false, rotation, lastSampleAt = null;
   function draw() {
     rose.style.transform = 'rotate(' + -(heading ?? 0) + 'deg)';
     rose.style.setProperty('--heading', (heading ?? 0) + 'deg');
     needle.hidden = heading === null || !Number.isFinite(position?.bearing);
-    if (!needle.hidden) needle.style.transform = 'rotate(' + (position.bearing - heading) + 'deg)';
+    if (!needle.hidden) {
+      const pointer = position.bearing - heading;
+      needle.style.transform = 'rotate(' + pointer + 'deg)';
+      needle.style.setProperty('--pointer-angle', pointer + 'deg');
+    }
     get('phone-heading').textContent = heading === null ? '—' : degrees(heading) + ' ' + cardinal(heading);
     dial.dataset.live = String(heading !== null);
   }
   function resetHeading() {
     heading = null; previousTime = 0; tracker.reset(); cue.update({reliable:false}); dial.dataset.aligned = 'false';
-    get('compass-turn').textContent = '—'; draw();
+    get('compass-turn').textContent = listening ? 'Checking direction…' : 'Start to find Qibla'; get('compass-centre').textContent = 'You'; draw();
   }
   const issues = {
     tilt: 'Lay the phone flatter, with its screen facing up.',
@@ -123,8 +127,13 @@ export function setupCompass() {
     if (event.type === 'deviceorientationabsolute') absoluteReceived = true;
     if (event.type === 'deviceorientation' && absoluteReceived) return;
     const detail = event.detail || event;
+    if (Number.isFinite(detail.sampleTime)) {
+      if (lastSampleAt !== null && detail.sampleTime <= lastSampleAt) return;
+      lastSampleAt = detail.sampleTime;
+    }
     const angle = window.screen.orientation?.angle ?? Number(window.orientation ?? 0);
-    if (rotation !== detail.screenRotation) { resetHeading(); rotation = detail.screenRotation; }
+    const screenRotation = native ? detail.screenRotation : angle;
+    if (rotation !== screenRotation) { resetHeading(); rotation = screenRotation; }
     const measurement = readHeading(detail, native ? 0 : angle, position.declination, position.magneticStrength);
     if (!measurement) return;
     clearTimeout(initialTimer); clearTimeout(staleTimer);
@@ -132,6 +141,7 @@ export function setupCompass() {
     staleTimer = setTimeout(() => { resetHeading(); quality.textContent = 'Readings paused'; announce(issues.stale); }, 1500);
     if (measurement.issue) {
       resetHeading(); quality.textContent = measurement.issue === 'tilt' ? 'Hold flat' : 'Check sensor';
+      get('compass-turn').textContent = {tilt:'Hold your phone flat',calibration:'Calibrate compass',interference:'Move away from metal',stale:'Reading paused'}[measurement.issue] || 'Check compass';
       announce(issues[measurement.issue] || issues.calibration); return;
     }
     const now = performance.now();
@@ -145,15 +155,18 @@ export function setupCompass() {
     quality.textContent = known ? 'Sensor estimate ±' + Math.ceil(measurement.accuracy) + '°' : 'Approximate · accuracy not reported';
     if (locationError > 3) quality.textContent = 'Location too approximate · refresh GPS';
     get('compass-source').textContent = detail.source || 'Browser compass';
-    const aligned = stable && reliable && Math.abs(turn) <= 4 && Math.abs(rawTurn) <= 4;
+    const wasAligned = dial.dataset.aligned === 'true';
+    const tolerance = wasAligned ? 6 : 4;
+    const aligned = stable && reliable && Math.abs(turn) <= tolerance && Math.abs(rawTurn) <= tolerance;
     if (cue.update({ aligned, reliable, turn: rawTurn, now }) && vibration.checked && supportsBuzz && !document.hidden && !get('qibla').hidden) {
       try { if (native) native.qiblaAligned(); else navigator.vibrate(35); } catch { /* Visual confirmation remains available. */ }
     }
     dial.dataset.aligned = String(aligned);
+    get('compass-centre').textContent = aligned ? '✓' : 'You';
     get('compass-turn').textContent = aligned ? 'Facing Qibla' : Math.abs(turn) <= 4 ? 'Hold steady' : Math.round(Math.abs(turn)) + '° ' + (turn > 0 ? 'right' : 'left');
-    announce(aligned ? 'Keep the top of your phone pointing this way. The sensor estimate is not a guarantee.'
+    announce(aligned ? 'Qibla is ahead. Keep the top of your phone pointing this way.'
       : Math.abs(turn) <= 4 ? (reliable ? 'Hold still for a moment to check direction.' : 'Approximate direction. Check against a trusted compass or local prayer space.')
-      : 'Turn slowly ' + (turn > 0 ? 'right' : 'left') + ' until the arrow points to the top of your phone.');
+      : 'Turn slowly ' + (turn > 0 ? 'right' : 'left') + ' until the gold QIBLA marker reaches the top guide.');
   }
   function stop(message = 'Start the compass, then point the top of your phone towards the arrow.') {
     listening = false; clearTimeout(initialTimer); clearTimeout(staleTimer);
@@ -169,7 +182,7 @@ export function setupCompass() {
     try {
       if (!native && typeof window.DeviceOrientationEvent?.requestPermission === 'function' && await window.DeviceOrientationEvent.requestPermission(true) !== 'granted') return stop('Motion access was denied. Use Direction details with a separate compass.');
       if (document.hidden || get('qibla').hidden) return;
-      listening = true; absoluteReceived = false; rotation = undefined; cue.reset();
+      listening = true; absoluteReceived = false; rotation = undefined; lastSampleAt = null; cue.reset();
       button.textContent = 'Stop compass'; button.setAttribute('aria-pressed', 'true'); get('compass-recheck').hidden = false;
       quality.textContent = 'Checking sensor…'; announce('Hold flat, screen up, away from magnets and metal.');
       initialTimer = setTimeout(() => stop('No compass reading. Check motion permissions or use Direction details.'), 8500);
@@ -188,6 +201,7 @@ export function setupCompass() {
     const { bearing, declination, distanceKm } = data, valid = Number.isFinite(bearing);
     button.disabled = !valid || !Number.isFinite(declination) || !data.locationReady;
     get('qibla-location').textContent = !data.locationReady ? 'Use your location to find your Qibla.' : data.locatedAt ? 'Using your saved location · refresh after travelling.' : 'Using your saved coordinates.';
+    get('qibla-location-detail').textContent = data.locationReady ? [data.locatedAt ? 'Location saved: ' + new Date(data.locatedAt).toLocaleString() : 'Manually chosen coordinates', Number.isFinite(data.locationAccuracy) && data.locationAccuracy > 0 ? 'Reported location accuracy: ' + Math.round(data.locationAccuracy) + ' m' : 'Location accuracy not reported'].join(' · ') : 'No confirmed location yet.';
     get('qibla-gps').classList.toggle('primary', !data.locationReady);
     get('qibla-gps').textContent = data.locationReady ? 'Refresh location' : 'Use current location';
     get('bearing').textContent = valid ? degrees(bearing) + ' true north · ' + cardinal(bearing) : 'Bearing unavailable at this location';

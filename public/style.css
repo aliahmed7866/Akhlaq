@@ -668,3 +668,44 @@ body.keyboard-open .tab-bar, body.keyboard-open .mini-player { display: none; }
 /* Reserve a separate status row so autosave never wraps the save button. */
 #practice-form .practice-save { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
 #practice-form #save-status { min-block-size: 1.6em; line-height: 1.6; }
+
+/* Qibla: a labelled destination distinct from the fixed phone-top guide. */
+.compass-top { font-weight: 700; font-size: .9rem; color: var(--text); }
+#compass-dial { width: min(100%, 20rem); aspect-ratio: 1; height: auto; overflow: visible; border-width: 2px; }
+#compass-dial .aim-mark { width: 54px; height: 54px; top: -17px; left: calc(50% - 27px); border: 3px dashed var(--text); border-radius: 50%; background: transparent; z-index: 1; translate: none; clip-path: none; }
+#compass-dial .needle { z-index: 3; }
+#compass-dial .needle::after { background: #e6ad39; top: 18%; height: 34%; width: 13%; left: 43.5%; }
+.qibla-marker { position: absolute; left: calc(50% - 31px); top: -9px; width: 62px; height: 66px; display: grid; place-items: center; align-content: center; gap: 1px; border: 3px solid #fff; border-radius: 18px; background: #f7cb65; color: #171d22; box-shadow: 0 3px 12px #0007; transform: rotate(calc(-1 * var(--pointer-angle, 0deg))); }
+.qibla-marker strong { font: 800 11px/1.1 system-ui, sans-serif; letter-spacing: .05em; }
+#compass-dial .dial-centre { width: 58px; height: 58px; left: calc(50% - 29px); top: calc(50% - 29px); border-radius: 50%; background: var(--surface); border: 2px solid var(--border); display: grid; place-items: center; font: 700 13px system-ui; z-index: 4; }
+#compass-dial[data-aligned="true"] { border-color: var(--green); box-shadow: 0 0 0 8px color-mix(in srgb, var(--green) 20%, transparent); }
+#compass-dial[data-aligned="true"] .aim-mark { background: transparent; border-style: solid; border-color: var(--green); }
+#compass-dial[data-aligned="true"] .needle::after { background: var(--green); }
+#compass-dial[data-aligned="true"] .dial-centre { background: var(--green); color: var(--on-accent); }
+.compass-direction { font: 750 1.7rem/1.25 system-ui, sans-serif; }
+.compass-legend { color: var(--muted); font-size: .86rem; margin: .5rem auto; max-width: 26rem; }
+.compass-stage { padding-inline: 6px; }
+#compass-dial .north { top: 20%; } #compass-dial .south { bottom: 20%; }
+#compass-dial .east { right: 20%; } #compass-dial .west { left: 20%; }
+#hadith-resume { margin-block: .75rem; }
+#hadith-search-go { align-self: end; }
+.hadith-body { max-width: 48rem; margin-inline: auto; }
+.hadith-translation { font-size: 1.08em; line-height: 1.85; white-space: pre-line; }
+.hadith-arabic-text { font-size: 1.35em; line-height: 2; }
+#hadith-list[data-size="large"] .hadith-translation, #hadith-list[data-size="large"] .hadith-arabic-text { font-size: 1.4em; }
+#hadith-list[data-size="extra"] .hadith-translation, #hadith-list[data-size="extra"] .hadith-arabic-text { font-size: 1.75em; }
+.hadith-sources { background: var(--surface); border-radius: 12px; padding-inline: .7rem; }
+.hadith-sources dl { margin-block: .6rem; }
+.hadith-sources dt { color: var(--muted); font-size: .85em; margin-top: .7rem; }
+.hadith-sources dd { margin: .2rem 0; overflow-wrap: anywhere; }
+.hadith-copy-status { font-size: .9rem; color: var(--muted); }
+.hadith-meta { color: var(--muted); font-size: .83em; font-weight: 400; }
+.daily-source { margin-block: .4rem; }
+@media (max-width: 360px) { #compass-dial { width: calc(100% - 22px); } }
+
+.compass-top { margin-top: 1rem; margin-bottom: 1.6rem; }
+
+.hadith-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; grid-column: 1 / -1; }
+#hadith-search-help { grid-column: 1 / -1; font-size: .8rem; }
+#hadith-resume { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+#hadith-list > article > details:not([open]) > summary > span:first-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
