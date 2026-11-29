@@ -82,6 +82,14 @@ public class ReleaseSmokeTest {
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         until("document.querySelector('#backup-status').textContent.includes('Save cancelled')");
     }
+    @Test public void backClosesExploreBeforeLeavingToday() throws Exception {
+        js("document.querySelector('#open-explore').click()");
+        until("document.querySelector('#explore-dialog').open");
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        until("!document.querySelector('#explore-dialog').open");
+        assertEquals("\"#home\"", js("location.hash"));
+        assertEquals("true", js("document.activeElement.id === 'open-explore'"));
+    }
     @Test public void largeTextReflowsAcrossMainScreens() throws Exception {
         js("document.documentElement.style.fontSize='32px'");
         for (String hash:new String[]{"home","quran/1:1","qibla","practice","dhikr","settings","learn/hadith/5351","essentials/kalimat"}) {

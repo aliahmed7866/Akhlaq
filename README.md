@@ -4,6 +4,17 @@ A standalone Android app for prayer times, Qibla, Quran reading and listening, a
 
 Version 2.7.0 release preparation: [build and submission status](docs/PLAY-READINESS-2.7.md), [Play release guide](store/RELEASE.md) and [Android installation](android/README.md). An unsigned bundle is for inspection and cannot be submitted to Google Play.
 
+## Daily experience update · 2.8
+
+- **Explore** in the header finds tools by everyday words such as “tasbeeh”, “reminders”, “text size” or “backup”. It works offline and opens the relevant screen or settings panel.
+- **Personalise Today** lets you choose whether the daily verse, practice idea, hadith and calendar appear on your home screen. Prayer times and shortcuts remain available; hidden cards can still be reached from Explore and the tabs.
+- Quran search now finds surahs by name, meaning or number. **Go to verse** accepts English, Arabic and Urdu digits, and reader pagination continues into the next surah.
+- Reflections save automatically after you pause typing, leave the field, change date or background the app. A visible failure keeps your draft available to retry. Explicit practice backups include current drafts. Weekly totals include habits, reflections and dhikr counts.
+- The dhikr counter remembers your phrase and offers optional target vibration. Entering from Today uses today's date; entering from a past Practice day keeps that date visible.
+- Invalid saved prayer settings recover safely, and unchanged compass instructions no longer repeatedly announce to screen readers.
+
+The app remains free of paid APIs, accounts and tracking. See [the update notes](docs/DAILY-EXPERIENCE-2.8.md) for validation and device-test limits.
+
 ## Set up in Termux
 
 ```sh
