@@ -312,6 +312,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void compass(boolean enabled) {
             runOnUiThread(() -> { if (enabled && visible) compassSensors.start(); else compassSensors.stop(); });
         }
+        private long lastPracticeBuzz;
+        @JavascriptInterface public void practiceTargetReached() {
+            runOnUiThread(() -> {
+                long now = SystemClock.elapsedRealtime();
+                if (!visible || web == null || !web.isShown() || now - lastPracticeBuzz < 500) return;
+                lastPracticeBuzz = now;
+                web.performHapticFeedback(Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
+            });
+        }
         @JavascriptInterface public void qiblaAligned() {
             runOnUiThread(() -> {
                 long now = SystemClock.elapsedRealtime();
@@ -364,7 +373,15 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume() { super.onResume(); visible = true; startPendingLocation(); if (web != null) { web.onResume(); web.evaluateJavascript("window.dispatchEvent(new Event('akhlaq-alert-refresh'))", null); } handler.post(tick); }
     @Override protected void onPause() { visible = false; currentLocation.cancel(); handler.removeCallbacks(tick); compassSensors.stop(); if (web != null) web.onPause(); super.onPause(); }
-    private void navigateBack() { if (web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
+    private void navigateBack() {
+        if (web == null) { moveTaskToBack(true); return; }
+        // Dismiss the current task's modal before leaving its screen.
+        web.evaluateJavascript("(() => { const dialog = document.querySelector('dialog[open]'); if (!dialog) return false; dialog.close(); return true; })()", handled -> {
+            if (!"true".equals(handled)) {
+                if (web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true);
+            }
+        });
+    }
     @Override public void onBackPressed() { navigateBack(); }
     @Override protected void onDestroy() {
         visible = false; pendingLocation = null; currentLocation.cancel(); handler.removeCallbacksAndMessages(null); compassSensors.stop();

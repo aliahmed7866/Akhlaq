@@ -1,3 +1,5 @@
+import { cleanSettings } from './settings-validation.js';
+import { setupDashboard } from './dashboard.js';
 import { calculate } from './engine.js';
 import { findCurrentLocation } from './location.js';
 import { setupCompass } from './compass.js';
@@ -43,7 +45,7 @@ const settingsStatus = byId('settings-status');
 const dateFormatters = new Map();
 const calendar = byId('calendar-form');
 const calendarButton = calendar.querySelector('[type=submit]');
-let settings = { ...defaults, ...stored(settingsKey) };
+let settings = cleanSettings(stored(settingsKey), defaults);
 let schedule;
 let clock;
 const renderCompass = setupCompass();
@@ -370,6 +372,7 @@ calendar.addEventListener('submit', event => {
   status.textContent = window.AkhlaqNative ? 'Choose a location to save the calendar, then import it into your calendar app.' : 'Calendar download requested. Import the downloaded file into your calendar app.';
 });
 
+const dashboard = setupDashboard({ stored, save, navigate });
 let openPage;
 
 function navigate() {
@@ -378,7 +381,9 @@ function navigate() {
   if (openPage !== page) {
     const initial = openPage === undefined;
     if (openPage === 'qibla' && byId('compass').getAttribute('aria-pressed') === 'true') byId('compass').click();
+    practiceLog.navigate(page, openPage);
     openPage = page;
+    document.body.dataset.page = page;
     for (const section of document.querySelectorAll('[data-page]')) section.hidden = section.dataset.page !== page;
     for (const link of document.querySelectorAll('[data-route]')) {
       const active = link.dataset.route === (page === 'dhikr' ? 'practice' : page === 'essentials' ? 'learn' : page);
@@ -394,8 +399,10 @@ function navigate() {
       }
     }
   }
-  if (page === 'settings' && ['reminders', 'prayer'].includes(target)) {
-    const panel = byId(target === 'reminders' ? 'reminder-settings' : 'prayer-calculation'); panel.open = true;
+  dashboard.refresh();
+  const settingsPanels = { reminders: 'reminder-settings', prayer: 'prayer-calculation', appearance: 'reading-comfort', backup: 'backup-settings', today: 'today-preferences' };
+  if (page === 'settings' && settingsPanels[target]) {
+    const panel = byId(settingsPanels[target]); panel.open = true;
     panel.querySelector('summary').focus(); panel.scrollIntoView({ block: 'start' });
   }
   quran.navigate(page, target);

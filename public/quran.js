@@ -50,6 +50,31 @@ function searchText(text) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
+export function findChapters(chapters, query) {
+  const needle = searchText(westernDigits(query)).replace(/^surah\s+/, '');
+  if (/^\d+$/.test(needle)) return chapters.filter(chapter => chapter.id === Number(needle));
+  if (needle.length < 2) return [];
+  // Ignore separators and repeated vowels in common transliterations (Al-Faatiha / Fatiha).
+  const nameKey = text => searchText(text).replace(/\s/g, '').replace(/([aeiou])\1+/g, '$1').replace(/ah$/, 'a');
+  const name = nameKey(needle);
+  return chapters.filter(chapter => nameKey(chapter.name).includes(name) || searchText(chapter.meaning).includes(needle));
+}
+
+export function adjacentReadingPage(chapters, selection, direction) {
+  const chapter = chapters[selection.chapter - 1];
+  if (!chapter || !verseReference(selection.chapter + ':' + selection.verse, chapters)) return null;
+  const start = Math.floor((selection.verse - 1) / pageSize) * pageSize + 1;
+  if (direction === -1) {
+    if (start > 1) return { chapter: chapter.id, verse: start - pageSize };
+    const previous = chapters[selection.chapter - 2];
+    return previous ? { chapter: previous.id, verse: Math.floor((previous.ayahs.length - 1) / pageSize) * pageSize + 1 } : null;
+  }
+  if (direction !== 1) return null;
+  if (start + pageSize <= chapter.ayahs.length) return { chapter: chapter.id, verse: start + pageSize };
+  const next = chapters[selection.chapter];
+  return next ? { chapter: next.id, verse: 1 } : null;
+}
+
 export function findVerses(chapters, query, urdu, limit = Infinity) {
   const needle = searchText(query);
   const hits = [];
@@ -141,6 +166,27 @@ export function setupQuran({ stored, save, today }) {
   const results = byId('quran-results');
   const list = byId('quran-verses');
   const playButton = byId('quran-play');
+  const jumpForm = make('form', '');
+  jumpForm.id = 'quran-jump';
+  jumpForm.className = 'reader-jump';
+  const jumpLabel = make('label', 'Go to verse');
+  jumpLabel.className = 'field';
+  const jumpInput = document.createElement('input');
+  Object.assign(jumpInput, { id: 'quran-jump-verse', type: 'text', inputMode: 'numeric', maxLength: 3, required: true });
+  jumpInput.setAttribute('aria-describedby', 'quran-jump-status');
+  jumpLabel.append(jumpInput);
+  const jumpButton = make('button', 'Go');
+  jumpButton.type = 'submit';
+  const jumpProgress = make('span', '');
+  jumpProgress.className = 'muted reader-page-progress';
+  const jumpStatus = make('p', '');
+  jumpStatus.id = 'quran-jump-status';
+  jumpStatus.className = 'muted';
+  jumpStatus.setAttribute('role', 'status');
+  jumpForm.append(jumpLabel, jumpButton, jumpProgress, jumpStatus);
+  byId('quran-basmala').before(jumpForm);
+  let jumpEditing = false;
+  jumpInput.addEventListener('input', () => { jumpEditing = true; });
   let data;
   let urdu;
   let urduLoad;
@@ -230,7 +276,7 @@ export function setupQuran({ stored, save, today }) {
     const follow = route === 'quran' && playing && selection && keyFor(selection) === keyFor(playing);
     playing = { ...ref, mode: nativeState.mode, part: nativeState.part,
       finished: nativeState.finished, singleVerse: nativeState.singleVerse };
-    if (follow) selectVerse(ref);
+    if (follow) selectVerse(ref, { preserveJump: true });
     player.hidden = false;
     document.body.classList.add('audio-open');
     setText(byId('playing-verse'), reference(ref));
@@ -370,8 +416,12 @@ export function setupQuran({ stored, save, today }) {
     byId('quran-chapter-name').textContent = chapter.name;
     byId('quran-chapter-info').textContent = chapter.meaning + ' · ' + chapter.ayahs.length + ' verses';
     byId('quran-page-label').textContent = start + '–' + end + ' of ' + chapter.ayahs.length;
+    jumpInput.placeholder = '1–' + chapter.ayahs.length;
+    jumpProgress.textContent = 'Verses ' + start + '–' + end + ' of ' + chapter.ayahs.length;
     byId('quran-previous').disabled = chapter.id === 1 && start === 1;
     byId('quran-next').disabled = chapter.id === data.chapters.length && end === chapter.ayahs.length;
+    byId('quran-previous').textContent = start === 1 && chapter.id > 1 ? 'Previous surah' : 'Previous verses';
+    byId('quran-next').textContent = end === chapter.ayahs.length && chapter.id < data.chapters.length ? 'Next surah' : 'Next verses';
     const shown = displayModes[language.value].filter(lang => lang !== 'ur' || urdu);
     if (!shown.length) shown.push('ar');
     const basmala = byId('quran-basmala');
@@ -497,9 +547,18 @@ export function setupQuran({ stored, save, today }) {
     byId('home-resume').href = hashFor(last);
   }
 
-  function selectVerse(ref, { focus = false, updateUrl = true } = {}) {
+  function selectVerse(ref, { focus = false, updateUrl = true, preserveJump = false } = {}) {
+    const changed = !selection || keyFor(selection) !== keyFor(ref);
     const rerender = !selection || ref.chapter !== selection.chapter || pageStart(ref.verse) !== pageStart(selection.verse);
     selection = ref;
+    // Native playback polls the same verse frequently. Keep a typed destination and
+    // its validation message until the user submits or deliberately selects a verse.
+    if (!preserveJump || (changed && !jumpEditing)) {
+      jumpInput.value = String(ref.verse);
+      jumpInput.removeAttribute('aria-invalid');
+      jumpStatus.textContent = '';
+      jumpEditing = false;
+    }
     remember({ last: ref });
     renderResume();
     if (updateUrl && route === 'quran') {
@@ -592,14 +651,14 @@ export function setupQuran({ stored, save, today }) {
   }
 
   function play(ref, mode, { follow = route === 'quran', focus = false, singleVerse = false, start = true,
-    part = audioParts[mode][0], seconds = 0 } = {}) {
+    part = audioParts[mode][0], seconds = 0, preserveJump = false } = {}) {
     if (native) {
-      if (follow) selectVerse(ref, { focus });
+      if (follow) selectVerse(ref, { focus, preserveJump });
       nativeCommand({ action: 'play', ...ref, mode, part, seconds, start, speed: Number(speed.value),
         singleVerse: singleVerse || !byId('quran-autoplay').checked });
       return;
     }
-    if (follow) selectVerse(ref, { focus });
+    if (follow) selectVerse(ref, { focus, preserveJump });
     const chapter = data.chapters[ref.chapter - 1];
     playing = { chapter: ref.chapter, verse: ref.verse, mode, singleVerse };
     playerMode.value = mode;
@@ -616,13 +675,13 @@ export function setupQuran({ stored, save, today }) {
   function nextAudioVerse() {
     if (!playing || playerNext.disabled) return;
     const follow = route === 'quran' && selection && keyFor(selection) === keyFor(playing);
-    play({ chapter: playing.chapter, verse: playing.verse + 1 }, playing.mode, { follow, focus: follow && !document.hidden, singleVerse: playing.singleVerse });
+    play({ chapter: playing.chapter, verse: playing.verse + 1 }, playing.mode, { follow, focus: follow && !document.hidden && !jumpEditing, singleVerse: playing.singleVerse, preserveJump: true });
   }
 
   function previousAudioVerse() {
     if (!playing || playerPrevious.disabled) return;
     const follow = route === 'quran' && selection && keyFor(selection) === keyFor(playing);
-    play({ chapter: playing.chapter, verse: playing.verse - 1 }, playing.mode, { follow, focus: follow && !document.hidden, singleVerse: playing.singleVerse });
+    play({ chapter: playing.chapter, verse: playing.verse - 1 }, playing.mode, { follow, focus: follow && !document.hidden && !jumpEditing, singleVerse: playing.singleVerse, preserveJump: true });
   }
 
   function changeAudioMode(mode) {
@@ -814,21 +873,27 @@ export function setupQuran({ stored, save, today }) {
       seconds: nativeState.seconds || 0, start: nativeState.playing, singleVerse: !event.target.checked });
   });
   select.addEventListener('change', () => {
-    results.hidden = true;
+    leaveSearchResults();
     selectVerse({ chapter: Number(select.value), verse: 1 });
   });
-  byId('quran-previous').addEventListener('click', () => {
-    const start = pageStart(selection.verse);
-    if (start > 1) selectVerse({ chapter: selection.chapter, verse: start - pageSize }, { focus: true });
-    else {
-      const chapter = data.chapters[selection.chapter - 2];
-      selectVerse({ chapter: chapter.id, verse: pageStart(chapter.ayahs.length) }, { focus: true });
+  for (const [id, direction] of [['quran-previous', -1], ['quran-next', 1]]) {
+    byId(id).addEventListener('click', () => {
+      const next = adjacentReadingPage(data.chapters, selection, direction);
+      if (next) selectVerse(next, { focus: true });
+    });
+  }
+  jumpForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!selection) return;
+    const ref = verseReference(selection.chapter + ':' + jumpInput.value, data.chapters);
+    if (!ref) {
+      jumpStatus.textContent = 'Enter a verse from 1 to ' + current().ayahs.length + '.';
+      jumpInput.setAttribute('aria-invalid', 'true');
+      jumpInput.focus();
+      return;
     }
-  });
-  byId('quran-next').addEventListener('click', () => {
-    const next = pageStart(selection.verse) + pageSize;
-    selectVerse(next <= current().ayahs.length ? { chapter: selection.chapter, verse: next }
-      : { chapter: selection.chapter + 1, verse: 1 }, { focus: true });
+    leaveSearchResults();
+    selectVerse(ref, { focus: true });
   });
   function openReaderTools(savedOnly = false) {
     if (focused) { focused = false; save('akhlaq.reader.focus', {enabled:false}); renderFocus(); }
@@ -845,23 +910,28 @@ export function setupQuran({ stored, save, today }) {
     byId('quran-search-status').textContent = '';
     for (const id of ['quran-search-pages','quran-search-return','quran-search-clear']) byId(id).hidden = true;
   }
+  function leaveSearchResults() {
+    results.hidden = true;
+    byId('quran-search-pages').hidden = true;
+    byId('quran-search-return').hidden = searchHits.length === 0;
+  }
   function renderSearch(focus = false) {
     const start = searchPage * searchSize, end = Math.min(start + searchSize, searchHits.length);
     results.replaceChildren(); results.hidden = false;
     byId('quran-search-status').textContent = searchHits.length
       ? searchHits.length.toLocaleString() + ' matches · showing ' + (start + 1) + '–' + end
-      : 'No matching verses. Try another phrase or a reference such as 2:255.';
+      : 'No matching surahs or verses. Try a surah name, a phrase or a reference such as 2:255.';
     byId('quran-search-pages').hidden = searchHits.length <= searchSize;
     byId('quran-search-return').hidden = true;
     byId('quran-search-previous').disabled = searchPage === 0;
     byId('quran-search-next').disabled = end >= searchHits.length;
-    for (const {chapter, verse, lang, text} of searchHits.slice(start, end)) {
+    for (const {chapter, verse, lang, text, kind} of searchHits.slice(start, end)) {
       const button = make('button', ''); button.type = 'button';
       const excerpt = make('span', text); excerpt.lang = lang; excerpt.dir = lang === 'en' ? 'ltr' : 'rtl';
-      button.append(make('strong', reference({chapter, verse})), excerpt);
+      button.append(make('strong', kind === 'surah' ? 'Surah ' + chapter + ' · ' + data.chapters[chapter - 1].name : reference({chapter, verse})), excerpt);
       button.addEventListener('click', () => {
-        results.hidden = true; byId('quran-search-pages').hidden = true; byId('quran-search-return').hidden = false;
-        if (!displayModes[language.value].includes(lang)) setReadingLanguage({ar:'arabic', ur:'arabic-urdu', en:'both'}[lang]);
+        leaveSearchResults();
+        if (kind !== 'surah' && !displayModes[language.value].includes(lang)) setReadingLanguage({ar:'arabic', ur:'arabic-urdu', en:'both'}[lang]);
         selectVerse({chapter, verse}, {focus:true});
       });
       results.append(button);
@@ -873,6 +943,9 @@ export function setupQuran({ stored, save, today }) {
   });
   byId('quran-search-return').addEventListener('click', () => renderSearch(true));
   byId('quran-search-clear').addEventListener('click', () => { clearSearch(); byId('quran-query').value = ''; byId('quran-query').focus(); });
+  byId('quran-query').addEventListener('input', event => {
+    if (!event.target.value.trim()) clearSearch();
+  });
   byId('quran-search').addEventListener('submit', event => {
     event.preventDefault(); if (!data) return;
     const query = byId('quran-query').value.trim(); clearSearch();
@@ -881,10 +954,15 @@ export function setupQuran({ stored, save, today }) {
     const direct = verseReference(query, data.chapters);
     if (direct) { byId('quran-search-status').textContent = 'Opened ' + reference(direct); selectVerse(direct, {focus:true}); return; }
     const verseQuery = /^\d+\s*:/.test(westernDigits(query));
-    if (verseQuery || searchText(query).length < 2) {
+    const chapters = findChapters(data.chapters, query);
+    if (verseQuery || (searchText(query).length < 2 && !chapters.length)) {
       byId('quran-search-status').textContent = verseQuery ? 'No verse at that reference. Try 2:255.' : 'Enter at least two characters.'; return;
     }
-    searchHits = findVerses(data.chapters, query, urdu); renderSearch();
+    searchHits = [
+      ...chapters.map(chapter => ({ chapter: chapter.id, verse: 1, kind: 'surah', lang: 'en', text: chapter.meaning + ' · ' + chapter.ayahs.length + ' verses' })),
+      ...(/^\d+$/.test(westernDigits(query)) ? [] : findVerses(data.chapters, query, urdu)),
+    ];
+    renderSearch();
     if (!urdu && /\p{Script=Arabic}/u.test(query)) results.append(make('p', 'Select an Urdu option under What you read to include Urdu in search.'));
   });
 

@@ -83,6 +83,9 @@ export function setupCompass() {
   const get = id => document.getElementById(id);
   const button = get('compass'), note = get('compass-note'), dial = get('compass-dial');
   const rose = get('dial-rose'), needle = get('needle'), quality = get('compass-quality');
+  // This is a live region: writing the same guidance on every sensor sample
+  // repeatedly interrupts screen readers even when the direction has not changed.
+  const announce = message => { if (note.textContent !== message) note.textContent = message; };
   const tracker = createHeadingTracker();
   const cue = createAlignmentCue(), vibration = get('qibla-vibrate');
   try { vibration.checked = localStorage.getItem('akhlaq.qibla.buzz') !== 'off'; } catch { }
@@ -126,10 +129,10 @@ export function setupCompass() {
     if (!measurement) return;
     clearTimeout(initialTimer); clearTimeout(staleTimer);
     if (measurement.issue === 'unsupported') return stop(issues.unsupported);
-    staleTimer = setTimeout(() => { resetHeading(); quality.textContent = 'Readings paused'; note.textContent = issues.stale; }, 1500);
+    staleTimer = setTimeout(() => { resetHeading(); quality.textContent = 'Readings paused'; announce(issues.stale); }, 1500);
     if (measurement.issue) {
       resetHeading(); quality.textContent = measurement.issue === 'tilt' ? 'Hold flat' : 'Check sensor';
-      note.textContent = issues[measurement.issue] || issues.calibration; return;
+      announce(issues[measurement.issue] || issues.calibration); return;
     }
     const now = performance.now();
     const stable = tracker.update(measurement.heading, now);
@@ -148,16 +151,16 @@ export function setupCompass() {
     }
     dial.dataset.aligned = String(aligned);
     get('compass-turn').textContent = aligned ? 'Facing Qibla' : Math.abs(turn) <= 4 ? 'Hold steady' : Math.round(Math.abs(turn)) + '° ' + (turn > 0 ? 'right' : 'left');
-    note.textContent = aligned ? 'Keep the top of your phone pointing this way. The sensor estimate is not a guarantee.'
+    announce(aligned ? 'Keep the top of your phone pointing this way. The sensor estimate is not a guarantee.'
       : Math.abs(turn) <= 4 ? (reliable ? 'Hold still for a moment to check direction.' : 'Approximate direction. Check against a trusted compass or local prayer space.')
-      : 'Turn slowly ' + (turn > 0 ? 'right' : 'left') + ' until the arrow points to the top of your phone.';
+      : 'Turn slowly ' + (turn > 0 ? 'right' : 'left') + ' until the arrow points to the top of your phone.');
   }
   function stop(message = 'Start the compass, then point the top of your phone towards the arrow.') {
     listening = false; clearTimeout(initialTimer); clearTimeout(staleTimer);
     if (native) { native.compass(false); window.removeEventListener('akhlaq-heading', read); }
     for (const name of ['deviceorientationabsolute', 'deviceorientation']) window.removeEventListener(name, read);
     resetHeading(); button.textContent = 'Start compass'; button.setAttribute('aria-pressed', 'false');
-    get('compass-recheck').hidden = true; quality.textContent = 'Compass off'; note.textContent = message;
+    get('compass-recheck').hidden = true; quality.textContent = 'Compass off'; announce(message);
   }
   async function start() {
     if (promptPending || !position?.locationReady) return;
@@ -168,7 +171,7 @@ export function setupCompass() {
       if (document.hidden || get('qibla').hidden) return;
       listening = true; absoluteReceived = false; rotation = undefined; cue.reset();
       button.textContent = 'Stop compass'; button.setAttribute('aria-pressed', 'true'); get('compass-recheck').hidden = false;
-      quality.textContent = 'Checking sensor…'; note.textContent = 'Hold flat, screen up, away from magnets and metal.';
+      quality.textContent = 'Checking sensor…'; announce('Hold flat, screen up, away from magnets and metal.');
       initialTimer = setTimeout(() => stop('No compass reading. Check motion permissions or use Direction details.'), 8500);
       if (native) { window.addEventListener('akhlaq-heading', read); native.compass(true); }
       else for (const name of ['deviceorientationabsolute', 'deviceorientation']) window.addEventListener(name, read);
@@ -191,7 +194,7 @@ export function setupCompass() {
     get('magnetic').hidden = !valid || !Number.isFinite(declination);
     get('magnetic').textContent = valid && Number.isFinite(declination) ? degrees(bearing - declination) + ' on a magnetic compass' : '';
     get('qibla-distance').textContent = Number.isFinite(distanceKm) && distanceKm >= 1 ? new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(distanceKm) + ' km to the Kaaba' : '';
-    if (!data.locationReady) note.textContent = 'Location first, then start the compass. No background location tracking.';
+    if (!data.locationReady) announce('Location first, then start the compass. No background location tracking.');
     draw();
   };
 }
