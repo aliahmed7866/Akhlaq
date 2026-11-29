@@ -97,13 +97,44 @@ try:
         page.evaluate("dispatchEvent(new Event('pagehide'))")
         assert page.evaluate('key => JSON.parse(localStorage.getItem(key)).reflection', key) == 'Saved when backgrounded'
 
-        # Saving must not replace a date button between pointerdown and click.
+        # Save during a held pointer: status and summary reflow must not move the date target.
+        # 340px used to add 32px through status wrapping; 390px matches the main mobile fixture.
         page.locator('#practice details > summary').click()
-        reflection.fill('Save while choosing a day')
-        page.locator('#week-practice button').first.click()
-        assert page.locator('#practice-date').inner_text() != today_label
-        expect(page.locator('#week-practice button').first).to_be_focused()
-        page.locator('#today').click()
+        for width in [390, 340]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            page.evaluate('''key => {
+              for (const name of Object.keys(localStorage).filter(k => k.startsWith('akhlaq.practice.v1.'))) {
+                const entry = JSON.parse(localStorage.getItem(name)); entry.reflection = '';
+                localStorage.setItem(name, JSON.stringify(entry));
+              }
+              dispatchEvent(new StorageEvent('storage', {key}));
+            }''', key)
+            expect(page.locator('#week-totals')).to_contain_text('0 reflections')
+            first_day = page.locator('#week-practice button').first
+            first_day.scroll_into_view_if_needed()
+            target_day = first_day.get_attribute('data-day')
+            # Keep the cursor on the button while creating a pending draft without scrolling.
+            point = page.evaluate("""() => {
+              const field = document.querySelector('textarea[name="reflection"]');
+              field.focus({preventScroll:true}); field.value = 'Save while choosing a day ' + innerWidth;
+              field.dispatchEvent(new Event('input', {bubbles:true}));
+              const r = document.querySelector('#week-practice button').getBoundingClientRect();
+              return {x:r.x+r.width/2, y:r.y+r.height/2, top:r.top};
+            }""")
+            page.mouse.move(point['x'], point['y'])
+            page.mouse.down()
+            # Blur persists the text before release, even while feedback is deferred.
+            page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).reflection === "Save while choosing a day " + innerWidth', arg=key)
+            after = first_day.bounding_box()
+            assert abs(after['y'] - point['top']) < 1, (width, point, after)
+            page.mouse.up()
+            expect(first_day).to_have_attribute('aria-current', 'date')
+            expect(page.locator('#practice-date')).not_to_have_text(today_label)
+            expect(first_day).to_be_focused()
+            expect(page.locator('#week-totals')).to_contain_text('1 reflection')
+            assert first_day.get_attribute('data-day') == target_day
+            page.locator('#today').click()
+        page.set_viewport_size({'width': 390, 'height': 844})
 
         # Practice opens the selected historical count; Today opens today's count.
         page.locator('#earlier').click()

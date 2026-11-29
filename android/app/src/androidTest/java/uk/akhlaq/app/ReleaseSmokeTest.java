@@ -83,8 +83,9 @@ public class ReleaseSmokeTest {
         until("document.querySelector('#backup-status').textContent.includes('Save cancelled')");
     }
     @Test public void backClosesExploreBeforeLeavingToday() throws Exception {
-        js("document.querySelector('#open-explore').click()");
+        js("document.querySelector('#open-explore').focus();document.querySelector('#open-explore').click()");
         until("document.querySelector('#explore-dialog').open");
+        androidx.test.espresso.Espresso.closeSoftKeyboard();
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         until("!document.querySelector('#explore-dialog').open");
         assertEquals("\"#home\"", js("location.hash"));

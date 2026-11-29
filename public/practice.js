@@ -30,6 +30,34 @@ export function setupPractice({ salah, stored, save, todayForPractice, shiftDate
   let pendingBackup;
   let practiceDay;
   let trackToday = true;
+  let practicePointerActive = false;
+  let pendingReflectionFeedback;
+  // Saving is synchronous; defer layout changes until a pressed control receives its click.
+  // Both status wrapping and weekly totals can otherwise move a date button under the finger.
+  document.addEventListener('pointerdown', event => {
+    if (event.target.closest?.('#practice')) practicePointerActive = true;
+  }, true);
+  for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => {
+    if (!practicePointerActive) return;
+    practicePointerActive = false;
+    setTimeout(() => {
+      if (!practicePointerActive && pendingReflectionFeedback) {
+        const { day, success } = pendingReflectionFeedback;
+        pendingReflectionFeedback = undefined;
+        renderReflectionFeedback(day, success);
+      }
+    }, 0);
+  }, true);
+
+  function renderReflectionFeedback(day, success) {
+    if (practicePointerActive) {
+      pendingReflectionFeedback = { day, success };
+      return;
+    }
+    if (day === practiceDay) get('save-status').textContent = success
+      ? 'Saved on this device' : 'Not saved. Keep this page open and tap Save reflection to retry.';
+    if (success) renderStats();
+  }
   const native = window.AkhlaqNative;
   const nativeBuzz = native?.practiceTargetReached;
   const supportsBuzz = typeof nativeBuzz === 'function' || (!native && typeof navigator.vibrate === 'function');
@@ -60,13 +88,18 @@ export function setupPractice({ salah, stored, save, todayForPractice, shiftDate
     entry.reflection = drafts.get(day);
     const success = save(prefix + day, entry);
     if (success) drafts.delete(day);
-    if (day === practiceDay) get('save-status').textContent = success
-      ? 'Saved on this device' : 'Not saved. Keep this page open and tap Save reflection to retry.';
-    if (success) renderStats();
+    renderReflectionFeedback(day, success);
     return success;
   }
 
   function flushReflections() {
+    // Backgrounding can interrupt a gesture without delivering pointerup or pointercancel.
+    practicePointerActive = false;
+    if (pendingReflectionFeedback) {
+      const { day, success } = pendingReflectionFeedback;
+      pendingReflectionFeedback = undefined;
+      renderReflectionFeedback(day, success);
+    }
     for (const day of drafts.keys()) saveReflection(day);
   }
 
