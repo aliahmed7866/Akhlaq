@@ -3,7 +3,7 @@ on:
   push:
     branches: [android-standalone]
   pull_request:
-    branches: [android-standalone]
+    branches: [android-standalone, enhance/qibla-hadith-2.9]
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,6 +39,7 @@ jobs:
           python scripts/check-qibla-hadith-browser.py
           python scripts/check-daily-experience-browser.py
           python scripts/check-practice-browser.py
+          python scripts/check-device-backup-browser.py
           python scripts/check-quran-navigation-browser.py
           python scripts/check-interface-browser.py
           python scripts/check-deep-ui-browser.py

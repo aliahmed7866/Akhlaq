@@ -2,6 +2,8 @@ name: Android device checks
 on:
   push:
     branches: [android-standalone]
+  pull_request:
+    branches: [android-standalone, enhance/qibla-hadith-2.9]
   workflow_dispatch:
 permissions:
   contents: read

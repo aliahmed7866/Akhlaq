@@ -741,3 +741,16 @@ body.keyboard-open .tab-bar, body.keyboard-open .mini-player { display: none; }
 
 .qibla-setup { padding: 1rem; border-radius: 14px; background: var(--deep); }
 .qibla-setup .small-button { margin-top: .8rem; }
+
+/* A quiet first screen: the next prayer leads, everyday tools stay compact. */
+.intro{padding-block:1rem .65rem}.intro h1{margin-block:.3rem .45rem}
+#today-label{margin-block:.35rem}#hijri-date{font-size:.8rem;margin-block:.3rem;color:var(--muted)}
+.prayer-card #schedule-location{margin-block:.35rem}.prayer-card #location-freshness{font-size:.82rem;line-height:1.45;margin-block:.25rem .5rem}
+.prayer-card .next{padding:1rem}.prayer-card .card-head{margin-bottom:.5rem}
+@media(max-width:620px){
+ .home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+ .home-shortcuts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;padding:.65rem .25rem;text-align:center;min-width:0}
+ .home-shortcuts strong{font-size:.8rem;font-weight:650;overflow-wrap:anywhere}.home-shortcuts span{display:none}
+ .home-shortcuts .ui-icon{width:22px;height:22px}
+}
+@media(prefers-reduced-motion:no-preference){button:active,a.small-button:active{filter:brightness(1.08)}}
