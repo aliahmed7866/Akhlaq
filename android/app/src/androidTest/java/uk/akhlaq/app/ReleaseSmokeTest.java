@@ -61,7 +61,7 @@ public class ReleaseSmokeTest {
         js("document.querySelector('[data-reader-preset=arabic-urdu]').click()");
         until("document.querySelector('.ayah-urdu')?.textContent.length>10");
         assertEquals("true",js("document.querySelector('#quran-audio').paused"));
-        route("learn/hadith/5351"); until("document.querySelector('#hadith-list details[open] .hadith-body')?.textContent.length>50");
+        route("learn/hadith/5351"); until("document.querySelector('#hadith-list article .hadith-body')?.textContent.length>50");
         js("document.querySelector('#hadith-language').value='ur';document.querySelector('#hadith-language').dispatchEvent(new Event('change'))");
         until("document.querySelector('#hadith-list .hadith-translation[lang=ur]')?.textContent.length>20");
         js("location.href='/privacy.html'"); until("document.querySelector('h1')?.textContent==='Akhlaq privacy policy'");
@@ -116,7 +116,7 @@ public class ReleaseSmokeTest {
         js("document.querySelector('[data-reader-preset=arabic-urdu]').click()");
         until("document.querySelector('.ayah-urdu')?.textContent.length>10");
         js("document.querySelector('#reader-focus').click()"); capture("02-quran-urdu");
-        route("learn/hadith/5351"); until("document.querySelector('#hadith-list details[open] .hadith-body')?.textContent.length>50"); capture("03-hadith");
+        route("learn/hadith/5351"); until("document.querySelector('#hadith-list article .hadith-body')?.textContent.length>50"); capture("03-hadith");
         route("essentials/duas"); until("document.querySelector('#companion-content')?.textContent.length>50"); capture("04-duas");
     }
     private void capture(String name) throws Exception {

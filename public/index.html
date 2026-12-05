@@ -441,6 +441,16 @@
 <label class="check-option"><input type="checkbox" data-home-toggle="hadith" checked> Hadith of the day</label>
 <label class="check-option"><input type="checkbox" data-home-toggle="calendar" checked> Islamic calendar</label>
 </div><p id="today-preferences-status" class="muted" role="status"></p><a class="small-button" href="#home">Back to Today</a></details><details id="reading-comfort"><summary>Reading comfort</summary><label class="field">Appearance<select id="app-theme"><option value="dark">Night · deep green</option><option value="light">Day · warm paper</option><option value="system">Follow phone setting</option></select></label><p id="theme-status" class="muted" role="status"></p><label class="field">App text size<select id="app-text-size"><option value="100">Standard · 100%</option><option value="125">Larger · 125%</option><option value="150">Large · 150%</option><option value="200">Extra large · 200%</option></select></label><p id="comfort-status" class="muted" role="status"></p><p class="muted">Quran text also has its own size controls. Your preference stays on this device.</p></details>
+      <details id="device-backup-settings">
+        <summary>Back up &amp; move all saved data</summary>
+        <p>Save your practice, saved verses and hadiths, calendar notes, reading position and app preferences. The file may contain private reflections and your chosen coordinates; keep it private. Audio downloads, Android permissions, notification schedules and active playback are not copied. Set up reminders again after moving.</p>
+        <button id="export-device-backup" type="button">Save full backup</button>
+        <label class="field">Choose full backup<input id="device-backup-file" type="file" accept=".json,application/json"></label>
+        <label class="check-option"><input id="device-backup-confirm" type="checkbox"> I have kept a backup of this device. Replace records that match the selected backup.</label>
+        <button id="restore-device-backup" type="button" disabled>Restore full backup</button>
+        <p id="device-backup-status" class="muted" role="status"></p>
+        <button id="device-backup-reload" type="button" hidden>Reload restored data</button>
+      </details>
       <details id="backup-settings">
         <summary>Back up your practice</summary>
         <p class="muted">The file includes your prayer log, dhikr counts and private reflections. Restoring fills missing days and keeps entries already on this device. Saved verses, hadiths, calendar notes and audio downloads are not included.</p>
@@ -460,7 +470,7 @@
         <p class="muted">Quran → Sources lists text editions, audio providers and publisher notices. Compare calculated prayer times with your mosque. Keep the compass away from metal and calibrate it before use.</p>
         <div id="native-data-controls" hidden>
           <button id="erase-app-data" type="button">Erase my data…</button>
-          <p class="muted">Delete this app’s local records and downloads. You’ll be asked to confirm. Export a practice backup above first if needed.</p>
+          <p class="muted">Delete this app’s local records and downloads. You’ll be asked to confirm. Save a full backup above first if needed.</p>
         </div>
       </details>
       <a href="https://www.islamic-relief.org.uk/resources/prayer-timetables/manchester/" target="_blank" rel="noopener noreferrer" class="reference">Islamic Relief Manchester timetable ↗</a>

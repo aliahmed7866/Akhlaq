@@ -1,4 +1,4 @@
-# Data safety and permission review — 2.7.0
+# Data safety and permission review — 2.11.0
 
 This is the engineering inventory for the Play Console owner to review. It is not a completed Data safety declaration. Do not infer “no data collected” solely from having no developer server: requested recording URLs can reveal religious reading activity, and provider logs are outside this app's control.
 
@@ -10,7 +10,7 @@ This is the engineering inventory for the Play Console owner to review. It is no
 | Audio streaming/downloads | Direct HTTPS to cdn.islamic.network (Arabic), d.quranenc.com (English), everyayah.com (Urdu). Requests expose IP address, verse URL, timing and technical headers including app version. | Review provider policies, log retention, uses and Play's collection/sharing definitions. Do not claim religious activity or IP data never leaves the device. Record the conclusion and evidence. |
 | Bundled Quran, Urdu text, hadith and editorial stories | Offline Android assets; no provider connection needed for reading or search. | Browser/Termux Urdu loading is a separate network flow described in the shared policy. |
 | Story narration | Android selects an installed offline English TTS voice for original summaries. | Confirm local voice behaviour on target phones. |
-| Exports | Android's document picker writes only a user-selected file. Cancellation/failure is reported. Export destination may be a cloud provider selected by the user. | Disclose user-initiated transfers and the selected provider's responsibility. Practice backup includes prayer log, dhikr and reflections only. |
+| Exports | Android's document picker writes only a user-selected file. Cancellation/failure is reported. Export destination may be a cloud provider selected by the user. | Disclose user-initiated transfers and the selected provider's responsibility. Full-device JSON backups include supported settings, bookmarks, calendar notes, prayer logs, dhikr and reflections. The separate practice-only backup remains available. Downloaded audio and notification schedules are excluded. |
 | External source/support pages | Explicit user action opens an external browser. GitHub issues are public. | Do not request private reflection contents or exact coordinates in support reports. |
 | SDKs | AndroidX WebKit/Media3 and platform APIs; no ad or analytics SDK. | Recheck resolved dependencies when versions change. |
 

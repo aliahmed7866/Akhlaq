@@ -107,6 +107,7 @@ export function setupPractice({ salah, stored, save, todayForPractice, shiftDate
     if (document.hidden) flushReflections();
   });
   window.addEventListener('pagehide', flushReflections);
+  window.addEventListener('akhlaq-before-backup', flushReflections);
 
   for (const [key, label] of salah) {
     const check = document.createElement('label');
@@ -352,15 +353,15 @@ export function setupPractice({ salah, stored, save, todayForPractice, shiftDate
 
   restoreButton.addEventListener('click', () => {
     if (!pendingBackup?.length) return;
-    let imported = 0;
+    let imported = 0, kept = 0;
     try {
       for (const [day, entry] of pendingBackup) {
         // Keep entries already on this device, including unchecked habits or cleared reflections.
-        if (localStorage.getItem(prefix + day) !== null || drafts.has(day)) continue;
+        if (localStorage.getItem(prefix + day) !== null || drafts.has(day)) { kept++; continue; }
         localStorage.setItem(prefix + day, JSON.stringify(entry));
         imported++;
       }
-      backupStatus.textContent = imported + (imported === 1 ? ' day restored.' : ' days restored.');
+      backupStatus.textContent = imported + (imported === 1 ? ' day restored.' : ' days restored.') + (kept ? ' ' + kept + (kept === 1 ? ' existing day kept unchanged.' : ' existing days kept unchanged.') : '');
       pendingBackup = undefined;
       restoreButton.disabled = true;
       backupFile.value = '';
