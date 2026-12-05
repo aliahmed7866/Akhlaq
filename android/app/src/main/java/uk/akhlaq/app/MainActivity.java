@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void eraseData() {
             runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this)
                 .setTitle("Erase all Akhlaq data?")
-                .setMessage("This stops audio and deletes settings, saved verses, listening history, prayer logs, reflections and downloaded audio. Export a practice backup first if you want to keep it. Files you exported outside Akhlaq are not deleted. The app will close.")
+                .setMessage("This stops audio and deletes settings, saved verses, listening history, prayer logs, reflections and downloaded audio. Save a full backup first if you want to keep your records and preferences. Files you exported outside Akhlaq are not deleted. The app will close.")
                 .setNegativeButton("Keep my data", null)
                 .setPositiveButton("Erase data", (dialog, which) -> {
                     if (controller != null) { controller.stop(); controller.clearMediaItems(); }

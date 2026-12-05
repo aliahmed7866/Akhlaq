@@ -1,3 +1,4 @@
+import { setupDeviceBackup } from './device-backup.js';
 import { cleanSettings } from './settings-validation.js';
 import { setupDashboard } from './dashboard.js';
 import { calculate } from './engine.js';
@@ -20,6 +21,7 @@ window.addEventListener('akhlaq-export', event => {
   target.textContent = ({saved:'File saved to your chosen location.',cancelled:'Save cancelled. Your records are unchanged.',busy:'Finish the open save dialog first.',error:'The file could not be saved. Try a different location or free some space.'})[status] || 'Check the selected file location.';
 });
 setupInterface({ stored, save });
+setupDeviceBackup();
 document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault(); byId('main-content').focus();
 });
