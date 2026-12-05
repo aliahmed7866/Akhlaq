@@ -753,4 +753,4 @@ body.keyboard-open .tab-bar, body.keyboard-open .mini-player { display: none; }
  .home-shortcuts strong{font-size:.8rem;font-weight:650;overflow-wrap:anywhere}.home-shortcuts span{display:none}
  .home-shortcuts .ui-icon{width:22px;height:22px}
 }
-@media(prefers-reduced-motion:no-preference){button:active,a.small-button:active{transform:translateY(1px)}}
+@media(prefers-reduced-motion:no-preference){button:active,a.small-button:active{filter:brightness(1.08)}}
