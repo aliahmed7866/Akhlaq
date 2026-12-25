@@ -5,6 +5,23 @@ pkg=uk.akhlaq.app.preview
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
+# This job explicitly tests streaming. Wait for Android's network to resolve
+# the same public CDN that production playback uses, without changing the app.
+adb shell svc data enable
+adb shell svc wifi enable
+resolved=false
+for attempt in $(seq 1 18); do
+  if adb shell ping -c 1 -W 1 cdn.islamic.network 2>&1 | grep 'PING cdn.islamic.network (' >/dev/null; then
+    resolved=true
+    break
+  fi
+  if [ "$attempt" = 8 ]; then adb shell svc wifi disable; fi
+  sleep 2
+done
+if ! "$resolved"; then
+  echo "Emulator could not resolve the recording host. No media test attempted." | tee demo/connectivity.txt
+  exit 1
+fi
 adb shell settings put system show_touches 1
 adb shell settings put system font_scale 1.0
 adb shell input keyevent KEYCODE_WAKEUP
