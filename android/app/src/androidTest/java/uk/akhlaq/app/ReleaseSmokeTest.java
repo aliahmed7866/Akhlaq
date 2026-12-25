@@ -124,11 +124,26 @@ public class ReleaseSmokeTest {
         route("learn/hadith/10883");
         until("document.querySelector('#hadith-10883 .edition-note')?.textContent.includes('750')");
     }
+    private void waitForAudioPrompt() throws Exception {
+        // The bridge returns before Android attaches the AlertDialog. Wait for the
+        // actual prompt and require the dialog window rather than the activity.
+        long end = SystemClock.elapsedRealtime() + 15000;
+        var automation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        do {
+            var root = automation.getRootInActiveWindow();
+            if (root != null && !root.findAccessibilityNodeInfosByText("Allow online Quran audio?").isEmpty()) return;
+            SystemClock.sleep(150);
+        } while (SystemClock.elapsedRealtime() < end);
+        fail("Audio consent dialog was not shown");
+    }
     @Test public void decliningAudioLeavesReadingAvailable() throws Exception {
         activity.onActivity(a -> a.getSharedPreferences("audio-access", 0).edit().clear().apply());
         route("quran/1:1"); until("document.querySelectorAll('.ayah').length===7");
         js("document.querySelector('#quran-play').click()");
-        onView(withText("Cancel")).perform(click());
+        waitForAudioPrompt();
+        onView(withText("Cancel")).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
+        until("document.hasFocus() && document.querySelector('.ayah')!==null");
+        activity.onActivity(a -> assertFalse(a.getSharedPreferences("audio-access", 0).getBoolean("allowed", false)));
         assertEquals("false", js("!!JSON.parse(AkhlaqNative.status()).playing"));
         assertEquals("7", js("document.querySelectorAll('.ayah').length"));
         assertEquals("false",js("Array.from(document.querySelector('#download-mode').options).some(o=>o.value.includes('urdu'))"));
@@ -168,7 +183,8 @@ public class ReleaseSmokeTest {
         tap("[data-reader-preset=arabic]");
         tap("#quran-play");
         SystemClock.sleep(2200);
-        onView(withText("Allow audio")).perform(click());
+        waitForAudioPrompt();
+        onView(withText("Allow audio")).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
         until("JSON.parse(AkhlaqNative.status()).seconds>0.15");
         SystemClock.sleep(1800);
         instrumentation.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS);
