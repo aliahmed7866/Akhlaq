@@ -1,0 +1,30 @@
+name: Android validation tools
+on:
+  push:
+    branches: [release/akhlaq-3.0.0]
+    paths: [.github/workflows/validate-tools.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Prepare public Android command line validators for offline signing
+        run: |
+          mkdir validation
+          cd validation
+          curl --fail --location --retry 2 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o bundletool.jar
+          java -jar bundletool.jar version
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" .
+          java -jar apksigner.jar version
+          curl --fail --location https://raw.githubusercontent.com/google/bundletool/1.18.2/LICENSE -o LICENSE-bundletool
+          cp /usr/share/common-licenses/Apache-2.0 LICENSE-apksig
+          sha256sum *.jar | tee SHA256SUMS
+      - uses: actions/upload-artifact@v6
+        with:
+          name: offline-android-validation
+          path: validation/
+          if-no-files-found: error
+          retention-days: 1

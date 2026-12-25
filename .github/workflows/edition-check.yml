@@ -2,7 +2,7 @@ name: Compare publisher editions
 on:
   push:
     branches: [release/akhlaq-3.0.0]
-    paths: [scripts/compare-editions.py, .github/workflows/edition-check.yml]
+    paths: [scripts/compare-editions.py, .github/workflows/edition-check.yml, "data/**"]
   workflow_dispatch:
 permissions:
   contents: read
