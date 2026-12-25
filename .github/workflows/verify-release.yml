@@ -29,7 +29,7 @@ jobs:
       - run: npm test
       - name: Assemble unsigned release and run unit tests
         working-directory: android
-        run: ./gradlew --no-daemon testDebugUnitTest lintRelease bundleRelease assembleRelease assembleDebugAndroidTest
+        run: ./gradlew --no-daemon --continue testDebugUnitTest lintRelease bundleRelease assembleRelease assembleDebugAndroidTest
       - name: Check production package, permissions, text and signatures inventory
         run: |
           set -eu
@@ -52,3 +52,12 @@ jobs:
           path: review/
           if-no-files-found: error
           retention-days: 7
+      - name: Keep test and lint diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-diagnostics
+          path: |
+            android/app/build/test-results/testDebugUnitTest/*.xml
+            android/app/build/reports/lint-results-release.txt
+          retention-days: 3

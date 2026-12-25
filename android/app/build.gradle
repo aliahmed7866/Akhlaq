@@ -19,7 +19,12 @@ android {
     }
     compileOptions { coreLibraryDesugaringEnabled true; sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     buildFeatures { buildConfig true }
-    testOptions { unitTests.includeAndroidResources = true }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+        }
+    }
     signingConfigs {
         if (signingValues.every { it }) {
             upload {
@@ -49,6 +54,8 @@ tasks.register('prepareWeb', Exec) {
     inputs.file '../../scripts/prepare-android.mjs'
     inputs.file '../../urdu.mjs'
     inputs.file '../../hadith-assets.mjs'
+    inputs.file '../../content/hadith-topics.json'
+    inputs.file '../../content/bukhari-references.json'
     outputs.dir 'build/generated/assets'
     outputs.dir 'build/generated/akhlaq-res'
 }
