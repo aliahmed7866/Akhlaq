@@ -1,5 +1,9 @@
 # Learning content provenance and reuse
 
+The current review for 25 December 2026 is [Akhlaq 3.0.0](../docs/CONTENT-3.0.md). It includes all 1,018 records, 48 Bukhari parallels, 23 topics, attribution exceptions and the latest pinned editions. The older release notes below describe the project at the time they were written.
+
+## Historical review
+
 Checked 15 November 2026. This is a selected educational collection, not a complete Sahih al-Bukhari edition, a new translation or a scholarly certification.
 
 ## Hadith text

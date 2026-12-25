@@ -1,5 +1,18 @@
 # Akhlaq
 
+## 3.0.0 · Android release candidate
+
+This branch builds the standalone Android app and the optional browser version. The Android app works without a server. It includes Quran text in Arabic, English and Urdu, prayer calculations, a Qibla guide, private practice records and a selected hadith library.
+
+- Learn → Hadith has 1,018 reports in 23 topics. Search all three languages, filter by publisher attribution, jump to a page and move through filtered results. “Bukhari 1” and “HadeethEnc 4560” point to the same report. See the [full index](docs/content/hadith-index.csv), [topic counts](docs/content/topic-counts.csv) and [48 cross-references](docs/content/48-bukhari-references.csv).
+- Android includes both Quran translations and footnotes. The Rowwad English edition is v1.0.22-csv.1. The Junagarhi Urdu edition is v1.1.3-csv.1. The machine-readable publisher data remains separate from editorial labels and notes.
+- Online Quran audio requires a first-use choice. Arabic and English recordings can be saved privately. Urdu audio streams only. This version removes app-managed Urdu recordings from earlier versions. Urdu text remains available offline.
+- [Privacy policy](docs/PRIVACY.md) · [Content and recording review](docs/CONTENT-3.0.md) · [Release checks](docs/RELEASE-3.0.md) · [Android build](android/README.md)
+
+Use a verified backup before changing signing identities. Never put an upload key, signing password or a private backup in the repository. Public workflows do not sign the production release.
+
+## Earlier releases
+
 ## 2.10.0 — Simpler navigation and focused reading
 
 Hadith opens in a dedicated reading view with Previous, Next and Back to results. Search, filters and your results page stay in place. Learn has fewer competing controls, Today is more compact, Explore opens without the keyboard, and first-time Qibla setup guides you through location before showing the dial. Sources remain collapsed and available when needed. See [changes and validation](docs/STREAMLINED-2.10.md).
@@ -43,7 +56,7 @@ In the Akhlaq folder, run `git pull --ff-only`. Stop the old Akhlaq server with 
 
 ## Learn and reading comfort
 
-The standalone Android branch adds a **Learn** tab with 1,018 publisher-graded sahih Bukhari-attributed narrations in Arabic, English and Urdu, including 12 everyday selections with checked numbered references, nine sourced daily practice ideas and eight Quran-based Prophet story summaries. Read the publisher explanations, search by word or reference (including Urdu numerals), save a hadith and follow source links. A daily hadith appears on Today. Choose one routine to keep it on your home page.
+The standalone Android branch adds a **Learn** tab with 1,018 publisher-graded sahih Bukhari-attributed narrations in Arabic, English and Urdu, including 12 everyday selections and 48 checked numbered references, nine sourced daily practice ideas and eight Quran-based Prophet story summaries. Read the publisher explanations, search by word or reference (including Urdu numerals), save a hadith and follow source links. A daily hadith appears on Today. Choose one routine to keep it on your home page.
 
 Settings → Reading comfort adjusts app text through 200%; Quran retains its separate reader sizing. Learning content works offline after the browser's initial cache or immediately in the standalone APK. Saved hadiths and the chosen routine stay on the device; the existing practice-export format does not include these new preferences.
 
@@ -68,7 +81,7 @@ Grant precise location to Chrome if prompted. To enable the optional Termux fall
 
 The Today tab shows a verse that changes with the date in your selected time zone. Open it in context, listen in Arabic followed by the selected translation, or choose English or Urdu for the text. The Quran tab includes all 114 surahs, verse references and Arabic, English, and downloaded Urdu phrase search, a saved-verse collection and translation notes. Tap a verse number to set your reading place and use **Continue reading** on Today to return to it. Older bookmarks appear in **Saved verses**.
 
-- English text and footnotes come from the [Rowwad Translation Center edition on QuranEnc](https://quranenc.com/en/browse/english_rwwad), version **1.0.21** (CSV revision 1, 9 November 2026).
+- English text and footnotes come from the [Rowwad Translation Center edition on QuranEnc](https://quranenc.com/en/browse/english_rwwad), version **1.0.22** (CSV revision 1, 9 December 2026).
 - Urdu translation and notes are by [Muhammad Ibrahim Junagarhi via QuranEnc](https://quranenc.com/en/browse/urdu_junagarhi). Tap the **Arabic + اردو** preset or select Urdu on Today while Termux and internet are available. Akhlaq checks the publisher’s CSV against all 6,236 verse references and saves it in this browser for offline reading. The publisher version and transcript are shown under **Quran sources**.
 - Arabic is [Tanzil’s Uthmani text](https://tanzil.net/docs/Text_License), version **1.1**. The reader includes both publisher notices.
 - The text works offline after the app caches it. Choose **Arabic + English**, **Arabic + اردو**, or **Arabic only** under **Read & listen** to set text and audio together. For separate choices, use **Playback mode** and **Text, size & playback options**.
@@ -94,7 +107,7 @@ Optional browser regression: install Python Playwright and its Chromium browser,
 
 ## Standalone Android branch
 
-The `android-standalone` branch contains the independent Android APK project. See [Android setup and preview notes](android/README.md) for building, installing, offline downloads and device verification. The Termux web app remains usable from this source tree.
+The Android project is in the `android/` directory on this release branch. See [Android setup and preview notes](android/README.md) for building, installing, offline downloads and device verification. The Termux web app remains usable from this source tree.
 
 
 ## Version 2.2 additions

@@ -1,11 +1,11 @@
 {
-  "privacyPolicyUrl": null,
+  "privacyPolicyUrl": "https://github.com/aliahmed7866/Akhlaq/blob/release/akhlaq-3.0.0/docs/PRIVACY.md",
   "supportEmail": "totastudiosupport@gmail.com",
   "evidence": {
     "contentRights": null,
     "physicalDeviceChecks": null,
     "dataSafety": null,
-    "foregroundServiceDeclarations": null,
+    "foregroundServiceDeclarations": "https://raw.githubusercontent.com/aliahmed7866/Akhlaq/refs/heads/release/akhlaq-3.0.0/docs/play-services.mp4",
     "contentRatingAndAudience": null,
     "playTestingAndAccountAccess": null
   }

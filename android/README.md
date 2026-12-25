@@ -1,4 +1,4 @@
-# Standalone Android preview
+# Standalone Android · Akhlaq 3.0.0
 
 This branch packages Akhlaq as an Android app. No Termux, Node server, browser tab or account is needed on the phone. Minimum Android version: 8.0 (API 26).
 
@@ -7,7 +7,7 @@ This branch packages Akhlaq as an Android app. No Termux, Node server, browser t
 - The existing interface, prayer calculation engine, city presets, practice log and Quran search.
 - Arabic and English Quran text plus the complete Muhammad Ibrahim Junagarhi Urdu translation, publisher transcript and footnotes, available offline from first launch.
 - Native Android Media3 playback. The service queues each Arabic verse and its English or Urdu recording, so transitions continue without the screen or WebView running. Android notifications, audio focus, headset disconnection and media controls use the native player.
-- Optional surah downloads in the selected audio mode. Open Quran → Offline audio. Downloads are stored privately and shared with playback. Streaming alone does not build a permanent audio cache. Downloaded text and practice records are unaffected by Remove audio downloads. Download retry resumes existing requests; Pause downloads pauses pending work.
+- Optional Arabic and English downloads independent of playback mode. Open Quran → Search, saved verses & options → Offline audio. Urdu audio streams only. Downloads are stored privately and shared with playback. Streaming alone does not build a permanent audio cache. Downloaded text and practice records are unaffected by Remove audio downloads. Download retry resumes existing requests; Pause downloads pauses pending work.
 - Android location permission and rotation-vector compass sensors. The compass is stopped when the screen is hidden; audio is not.
 - Android document pickers for practice backup, restore and prayer calendar export.
 
@@ -38,7 +38,7 @@ cd android
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-The APK is `app/build/outputs/apk/debug/app-debug.apk`. The first build fetches the official QuranEnc Urdu CSV, validates all 6,236 verse references, and packages the edition and notices. Subsequent local builds reuse `data/urdu.json.gz`; delete that generated file to refresh from the publisher. Build dependencies and the initial translation fetch need internet; the installed app does not fetch Quran text.
+The APK is `app/build/outputs/apk/debug/app-debug.apk`. The Android build reads pinned local Quran editions. Run the publisher comparison workflow before updating source files. The production app ID is `uk.akhlaq.app` and the debug variant adds `.preview`.
 
 The branch’s GitHub Actions workflow builds the same preview and uploads an APK artifact. A production release requires a retained private release signing key and installation/update testing. Do not commit signing keys. The local preview debug key should be retained privately if updates to that exact preview are needed.
 
