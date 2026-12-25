@@ -139,10 +139,13 @@ public class ReleaseSmokeTest {
     @Test public void decliningAudioLeavesReadingAvailable() throws Exception {
         activity.onActivity(a -> a.getSharedPreferences("audio-access", 0).edit().clear().apply());
         route("quran/1:1"); until("document.querySelectorAll('.ayah').length===7");
-        js("document.querySelector('#quran-play').click()");
+        tap("#quran-play");
         waitForAudioPrompt();
         onView(withText("Cancel")).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
-        until("document.hasFocus() && document.querySelector('.ayah')!==null");
+        // A WebView need not own keyboard focus after dismissing a system dialog.
+        // Prove the reader accepts actual touch input and continues working.
+        tap(".ayah [data-bookmark]");
+        until("document.querySelector('.ayah [data-bookmark]').getAttribute('aria-pressed')==='true'");
         activity.onActivity(a -> assertFalse(a.getSharedPreferences("audio-access", 0).getBoolean("allowed", false)));
         assertEquals("false", js("!!JSON.parse(AkhlaqNative.status()).playing"));
         assertEquals("7", js("document.querySelectorAll('.ayah').length"));

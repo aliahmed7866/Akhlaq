@@ -60,6 +60,17 @@ try:
         expect(page.locator('#quran-search-return')).to_be_visible()
         page.locator('#quran-search-return').click()
         expect(page.locator('#quran-results button')).to_have_count(15)
+        # Compare each opening against the bundled edition. Two have a
+        # distinct initial shadda, and surah 9 has no opening basmala.
+        reference=page.evaluate("""async()=> (await (await fetch('/quran.json')).json()).chapters.map(c=>c.ayahs[0][1])""")
+        assert len(reference)==114
+        for number,first in enumerate(reference,1):
+            page.goto(f'http://127.0.0.1:{port}/#quran/{number}:1')
+            expect(page.locator('.ayah-reference').first).to_have_text(f'{number}:1')
+            rendered=page.locator('.ayah-arabic').first.text_content()
+            assert rendered==first,number
+            assert page.locator('#quran-basmala:visible').count()==0
+            assert page.locator('#quran-tools [lang=ar]:visible').first.text_content()==first,number
         assert errors == [], errors
 
         # Android status polling must not erase a jump destination while listening.
@@ -104,7 +115,7 @@ try:
         expect(destination).to_have_value('31')
         assert errors == [], errors
         browser.close()
-        print('Quran search, navigation and native playback editing checks passed')
+        print('All 114 Quran openings, search, navigation and native playback editing checks passed')
 finally:
     server.terminate()
     server.wait(timeout=10)

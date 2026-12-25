@@ -194,8 +194,7 @@ footer { padding-bottom: max(5rem, calc(5rem + env(safe-area-inset-bottom))); }
 #quran-results button span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
 .autoplay { display: flex; align-items: center; gap: .25rem; font-size: .88rem; min-height: 2.6rem; }
 .chapter-heading { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; align-items: end; margin: 1rem 0 .65rem; }
-.quran-basmala, .ayah-arabic { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", serif; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.95; }
-.quran-basmala { text-align: center; color: var(--accent); margin: .9rem 0; }
+.ayah-arabic { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", serif; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.95; }
 .ayahs { list-style: none; padding: 0; margin: 0; }
 .ayah { padding: .75rem; margin-bottom: .5rem; background: var(--deep); border: 1px solid var(--border); border-radius: 10px; scroll-margin-block: 1rem 5rem; }
 .ayah[aria-current] { border-color: var(--green); }
@@ -204,7 +203,7 @@ footer { padding-bottom: max(5rem, calc(5rem + env(safe-area-inset-bottom))); }
 .ayah-arabic { margin-top: .65rem; }
 .ayah-english { margin-top: .5rem; line-height: 1.65; white-space: pre-line; }
 .ayah-notes p { margin: .45rem 0 0; color: var(--muted); white-space: pre-wrap; font-size: .9rem; }
-[data-language="english"] :is(.ayah-arabic, .quran-basmala), [data-language="arabic"] :is(.ayah-english, .ayah-notes) { display: none; }
+[data-language="english"] .ayah-arabic, [data-language="arabic"] :is(.ayah-english, .ayah-notes) { display: none; }
 .reader-pagination { justify-content: space-between; }
 .quran-sources p { margin-top: .5rem; }
 .quran-sources pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; }
@@ -249,7 +248,7 @@ footer { padding-bottom: max(5rem, calc(5rem + env(safe-area-inset-bottom))); }
 #quran[data-size="large"] { --reader-scale: 1.19; }
 #quran[data-size="extra"] { --reader-scale: 1.38; }
 .ayah-english { font-size: calc(1rem * var(--reader-scale)); }
-.quran-basmala, .ayah-arabic { font-size: calc(clamp(1.5rem, 5vw, 2rem) * var(--reader-scale)); }
+.ayah-arabic { font-size: calc(clamp(1.5rem, 5vw, 2rem) * var(--reader-scale)); }
 :root { --tab-height: 3.8rem; }
 .tab-bar { min-height: calc(var(--tab-height) + env(safe-area-inset-bottom)); }
 .mini-player {

@@ -184,7 +184,7 @@ export function setupQuran({ stored, save, today }) {
   jumpStatus.className = 'muted';
   jumpStatus.setAttribute('role', 'status');
   jumpForm.append(jumpLabel, jumpButton, jumpProgress, jumpStatus);
-  byId('quran-basmala').before(jumpForm);
+  byId('quran-verses').before(jumpForm);
   let jumpEditing = false;
   jumpInput.addEventListener('input', () => { jumpEditing = true; });
   let data;
@@ -424,8 +424,8 @@ export function setupQuran({ stored, save, today }) {
     byId('quran-next').textContent = end === chapter.ayahs.length && chapter.id < data.chapters.length ? 'Next surah' : 'Next verses';
     const shown = displayModes[language.value].filter(lang => lang !== 'ur' || urdu);
     if (!shown.length) shown.push('ar');
-    const basmala = byId('quran-basmala');
-    basmala.hidden = !shown.includes('ar') || start !== 1 || [1, 9].includes(chapter.id);
+    // Tanzil includes each opening in its first verse. Rendering a separate
+    // generic heading here would repeat the basmala and lose local diacritics.
     list.start = start;
     list.replaceChildren(...chapter.ayahs.slice(start - 1, end).map(([id, arabic, english, notes], index) => {
       const verse = start + index;
@@ -789,7 +789,7 @@ export function setupQuran({ stored, save, today }) {
         if (!response.ok) throw new Error('Quran data unavailable');
         data = await response.json();
       } catch {
-        dailyText.textContent = 'The Quran is unavailable. Start Akhlaq in Termux and reopen the app.';
+        dailyText.textContent = native ? 'Quran text could not load. Close Akhlaq and reopen it to try again.' : 'The Quran is unavailable. Start Akhlaq in Termux and reopen the app.';
         status.textContent = dailyText.textContent;
         loading = undefined;
         return;
@@ -798,7 +798,6 @@ export function setupQuran({ stored, save, today }) {
       select.replaceChildren(...data.chapters.map(chapter => new Option(chapter.id + '. ' + chapter.name + ' · ' + chapter.meaning, chapter.id)));
       byId('quran-version').textContent = '(' + data.englishVersion + ')';
       byId('quran-notices').textContent = data.englishTranscript + '\n\n' + data.arabicNotice;
-      byId('quran-basmala').textContent = data.chapters[0].ayahs[0][1];
       status.textContent = '';
       byId('quran-tools').hidden = false;
       showDaily();
