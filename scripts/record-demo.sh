@@ -11,7 +11,10 @@ adb shell svc data enable
 adb shell svc wifi enable
 resolved=false
 for attempt in $(seq 1 18); do
-  if adb shell ping -c 1 -W 1 cdn.islamic.network 2>&1 | grep 'PING cdn.islamic.network (' >/dev/null; then
+  # ICMP delivery is irrelevant. Only check whether the hostname resolved.
+  # A network can block echo replies while accepting HTTPS.
+  lookup=$(adb shell ping -c 1 -W 1 cdn.islamic.network 2>&1 || true)
+  if grep -Eq '^PING ' <<< "$lookup"; then
     resolved=true
     break
   fi
@@ -19,6 +22,7 @@ for attempt in $(seq 1 18); do
   sleep 2
 done
 if ! "$resolved"; then
+  echo "$lookup"
   echo "Emulator could not resolve the recording host. No media test attempted." | tee demo/connectivity.txt
   exit 1
 fi
