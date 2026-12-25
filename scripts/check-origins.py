@@ -18,23 +18,13 @@ def policy():
     assert result['containsPolicy']
     return result
 def tanzil():
-    params=dict(quranType='uthmani',outType='txt-2',agree='true',marks='true',sajdah='true',tatweel='true',tanween='true')
+    params=dict(quranType='uthmani',outType='txt-2',agree='true',marks='true',sajdah='true',tatweel='true',stanween='true')
     meta,content=fetch('https://tanzil.net/pub/download/index.php?'+urllib.parse.urlencode(params))
     rows=[s for s in content.decode('utf-8-sig').splitlines() if re.match(r'^\d+\|\d+\|',s)]
     local=json.loads(gzip.decompress(Path('data/quran.json.gz').read_bytes()))
     localrows=[f"{surah['id']}|{i}|{verse[1]}" for surah in local['chapters'] for i,verse in enumerate(surah['ayahs'],1)]
     assert len(rows)==len(localrows)==6236, ('numbered lines',len(rows),meta['mime'])
     diff=[row.split('|')[0:2] for row,before in zip(rows,localrows) if row!=before]
-    if diff:
-        import collections,difflib
-        count=collections.Counter()
-        for a,b in zip(rows,localrows):
-            if a==b: continue
-            for typ,i,j,k,l in difflib.SequenceMatcher(None,a,b,autojunk=False).get_opcodes():
-                if typ!='equal': count[(a[i:j],b[k:l])]+=1
-        print('Most frequent differences (download, local):', count.most_common(12))
-        page=fetch('https://tanzil.net/download/')[1].decode('utf-8')
-        print('Published export controls:', [l.strip()[:175] for l in page.splitlines() if 'checkbox' in l or 'tanween' in l][:12])
     return {**meta,'params':params,'verses':len(rows),'totalDifferences':len(diff),'examples':diff[:4],'sha256':hashlib.sha256(content).hexdigest()}
 def adhan():
     meta,html=fetch('https://commons.wikimedia.org/wiki/File:Adhan_wiki.oga')
