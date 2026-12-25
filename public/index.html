@@ -17,9 +17,9 @@
   <header class="masthead">
     <a class="wordmark" href="#home" aria-label="Akhlaq home"><img src="/icons/akhlaq.svg" alt="" width="30" height="30"> Akhlaq</a>
     <div class="masthead-actions">
-      <button id="open-explore" class="small-button" type="button" aria-haspopup="dialog" aria-controls="explore-dialog"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><span>Explore</span></button>
+      <button id="open-explore" aria-label="Explore" class="small-button" type="button" aria-haspopup="dialog" aria-controls="explore-dialog"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><span>Explore</span></button>
       <button id="install" class="small-button" type="button" aria-controls="install-note" hidden>Install app</button>
-      <a class="small-button" href="#settings" data-route="settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>Settings</span></a>
+      <a class="small-button" href="#settings" data-route="settings" aria-label="Settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>Settings</span></a>
     </div>
   </header>
   <main id="main-content" tabindex="-1">
@@ -29,7 +29,7 @@
     </div>
     <p id="install-note" class="install-note" role="status" hidden>In Android Chrome, open the ⋮ menu, choose <strong>Install and create shortcut</strong> or <strong>Add to Home screen</strong>, then tap <strong>Install</strong>.</p>
     <div class="intro" data-page="home">
-      <p class="eyebrow welcome-label">Your daily companion</p>
+      <p class="eyebrow welcome-label">Today</p>
       <p lang="ar" dir="rtl" class="arabic">السلام عليكم</p>
       <h1>Assalamu alaikum</h1>
       <p id="today-label"></p>
@@ -43,6 +43,25 @@
       </div>
       <p id="prayer-error" role="status" hidden></p>
       <div class="next">
+        <svg class="horizon" viewBox="0 0 360 138" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#133432"/><stop offset=".51" stop-color="#225952"/><stop offset=".86" stop-color="#987d60"/><stop offset="1" stop-color="#eac281"/></linearGradient>
+            <linearGradient id="daybreak" x2="0" y2="1"><stop stop-color="#113833"/><stop offset=".5" stop-color="#317067"/><stop offset="1" stop-color="#d7ac68"/></linearGradient>
+            <radialGradient id="glow"><stop stop-color="#ffe0a2" stop-opacity=".58"/><stop offset="1" stop-color="#ffd69b" stop-opacity="0"/></radialGradient>
+            <path id="tower" d="M-3 0v-42l-2-4h2v-10l-1-2h2v-6l2-9 2 9v6h2l-1 2v10h2l-2 4V0z"/>
+            <path id="dome" d="M-18 0v-19h-1v-2q-1-9 9-15 9-5 10-9 1 4 10 9 10 6 9 15v2h-1V0z"/>
+            <path id="spark" d="M0-3.8.8-1 3.7 0 .8 1 0 3.8-.8 1-3.7 0-.8-1z"/>
+          </defs>
+          <path fill="url(#twilight)" d="M0 0h360v138H0z"/><path class="sunlit" fill="url(#daybreak)" d="M0 0h360v138H0z"/>
+          <circle fill="url(#glow)" cx="187" cy="99" r="88"/>
+          <g fill="#ffdc9d" class="sunlit"><circle cx="187" cy="98" r="21"/></g>
+          <g class="moonlit" fill="#f7dda2"><path d="M165 31a14 14 0 1 0 15 17 15 15 0 0 1-15-17"/><use href="#spark" x="188" y="31"/><use href="#spark" x="123" y="48"/><use href="#spark" x="239" y="56"/><use href="#spark" x="225" y="17"/><circle cx="65" cy="19" r="1"/><circle cx="289" cy="26" r="1"/><circle cx="136" cy="75" r="1"/><circle cx="141" cy="21" r=".9"/><circle cx="209" cy="48" r=".75"/></g>
+          <g fill="none" stroke="#ffe5b4" stroke-width=".7" opacity=".18"><circle cx="186" cy="112" r="93"/><circle cx="186" cy="112" r="89"/><path d="M0 96h109m-28 4h82m50-8h147M90 84h53m75 1h101"/></g>
+          <path fill="#345a50" d="M0 104q45-14 83 1l61 10 81-9q44-1 86-9t49-7v48H0Z"/>
+          <path fill="#1e443e" d="M0 101q31 0 63 11l74 6 86-7q36 8 68 3t69-14v40H0z"/>
+          <g fill="#102f2c"><use href="#tower" transform="translate(145 130) scale(.87)"/><use href="#tower" transform="translate(224 130) scale(1.05)"/><use href="#dome" transform="translate(186 132) scale(1.13)"/><path d="M185 86v-10h2v10zm-58 42v-10h119v10z"/><use href="#dome" transform="translate(156 131) scale(.59)"/><use href="#dome" transform="translate(214 131) scale(.54)"/><path d="M0 115q37 9 84 8l86-2 71 1q71 4 119-13v30H0Z"/></g>
+          <g fill="#efbf78"><path d="M182 130v-9q0-3 4-6 4 3 4 6v9zm-10-5v-7l2-3 2 3v7zm24 0v-7l2-3 2 3v7zm-52-36v-5l1-2 1 2v5zm79-9v-6l1-2 1 2v6z"/><circle cx="152" cy="120" r="1"/><circle cx="159" cy="120" r="1"/><circle cx="213" cy="120" r="1"/></g>
+        </svg>
         <div><div class="eyebrow" id="next-label">Next prayer</div><div id="next-name">—</div></div>
         <div class="next-clock"><strong id="next-time">—</strong><span id="countdown"></span></div>
       </div>
@@ -79,7 +98,7 @@
       </details>
     </section>
     <nav class="home-shortcuts" data-page="home" aria-label="Daily tools">
-      <a class="small-button" href="#learn/hadith"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><strong>Hadith</strong><span>Read &amp; reflect</span></a>
+      <a class="small-button" href="#learn/hadith"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><strong>Hadith</strong><span>Browse 23 topics</span></a>
       <a class="small-button" href="#dhikr"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="10" r="6"/><path d="M12 16v5m-3-2 3-3 3 3"/><circle cx="12" cy="10" r="2"/></svg><strong>Dhikr</strong><span>A quiet moment</span></a>
       <a class="small-button" href="#essentials/duas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v8l5 7h6l5-7V4M4 9l4 3 2 4m10-7-4 3-2 4M9 19v3m6-3v3"/></svg><strong>Duas</strong><span>Words for your day</span></a>
       <a class="small-button" href="#essentials/calendar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 4h2m4 0h2"/></svg><strong>Calendar</strong><span>Dates &amp; reflections</span></a>
@@ -118,7 +137,7 @@
     </section>
 
     <section id="learn" data-page="learn" class="card learning" aria-labelledby="learn-title" hidden>
-      <div class="card-head"><div><h1 id="learn-title">Learn</h1></div></div>
+      <div class="card-head learn-heading"><h1 id="learn-title">Learn</h1></div>
       <nav class="learn-nav" aria-label="Learning topics">
         <a href="#learn/hadith" data-learn="hadith" aria-current="page">Hadith</a>
         <a href="#learn/practices" data-learn="practices">Routines</a>
@@ -126,31 +145,54 @@
       </nav>
       <p id="learn-status" role="status"></p><button id="learn-retry" type="button" hidden>Retry loading</button>
       <div id="learn-hadith">
-        <div id="hadith-intro"><h2>Hadith library</h2><p class="muted">Read offline in Arabic, English or Urdu.</p></div>
+        <div id="hadith-intro" class="collection-head">
+          <div><h2>Hadith library</h2><p class="muted">Arabic, English and Urdu · Offline</p></div>
+          <svg class="book-art" viewBox="0 0 88 76" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M17 57V33Q17 17 44 4Q71 17 71 33V57M22 54V34Q22 20 44 10Q66 20 66 34V54" opacity=".38"/>
+            <path d="m44 17 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM9 20v8m-4-4h8m65-8v8m-4-4h8" fill="currentColor" stroke-width="1.2"/>
+            <path fill="var(--deep)" stroke-width="1.8" d="M44 42q-15-10-30-7l6 22q12-2 24 6 12-8 24-6l6-22q-15-3-30 7ZM44 42v21"/>
+            <path d="M21 40q8-1 17 5m-15 0q7-1 15 5m-14 0q6 0 14 5m29-15q-8-1-17 5m15 0q-7-1-15 5m14 0q-6 0-14 5M9 41l6 20q15-1 29 6 14-7 29-6l6-20M26 71h36"/>
+          </svg>
+        </div>
         <div id="hadith-reader-top" hidden><button id="hadith-back" type="button">← Back to results</button><span id="hadith-reader-position" class="muted"></span></div>
         <div id="hadith-browse">
-        <a id="hadith-resume" class="small-button" hidden>Continue reading</a><div class="learning-filters">
-          <div class="hadith-search-row"><label class="field">Find a hadith<input id="learn-query" type="search" maxlength="120" placeholder="Search words, a topic or reference" enterkeyhint="search" aria-describedby="hadith-search-help" dir="auto"></label><button id="hadith-search-go" type="button" aria-label="Show search results">Go</button></div>
-          <p id="hadith-search-help" class="muted">Full-text search in all three languages, or try Bukhari 6114.</p>
-
-          <details id="learn-filters" class="utility-panel">
-            <summary id="learn-filters-label">Filter hadiths</summary>
-            <label class="field">Browse<select id="learn-scope"><option value="all">Full library</option><option value="featured">Everyday selection · 12</option></select></label>
-            <label class="field">Everyday topic<select id="hadith-topic"><option value="">All topics</option></select></label><label class="check-option"><input id="learn-saved-only" type="checkbox"> Saved hadiths only</label>
-          </details>
-        </div>
-        <div class="results-toolbar"><p id="learn-count" class="muted" role="status"></p><button id="hadith-saved-shortcut" type="button" aria-pressed="false">Saved hadiths · 0</button><button id="learn-reset" type="button" hidden>Clear filters</button></div>
-        <div id="learn-empty" hidden><p>No matching hadiths. Try another phrase or clear your filters.</p><button id="learn-clear" type="button">Clear filters</button></div>
+          <a id="hadith-resume" class="small-button" hidden>Continue reading</a>
+          <div class="learning-filters">
+            <div class="hadith-search-row">
+              <label class="field"><span class="sr-only">Find a hadith</span><input id="learn-query" type="search" maxlength="120" placeholder="Find words or a reference" enterkeyhint="search" aria-describedby="hadith-search-help" dir="auto"></label>
+              <button id="hadith-search-go" type="button" aria-label="Show search results"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>
+            </div>
+            <p id="hadith-search-help" class="muted">Try “intention”, Bukhari 1 or HadeethEnc 4560.</p>
+            <div class="library-tools">
+              <button id="browse-topics" aria-controls="topic-grid" aria-expanded="false" type="button">Topics</button>
+              <button id="hadith-saved-shortcut" type="button" aria-pressed="false">Saved · 0</button>
+              <details id="learn-filters" class="utility-panel">
+                <summary id="learn-filters-label">Filters</summary>
+                <div class="filter-fields">
+                  <label class="field">Selection<select id="learn-scope"><option value="all">All narrations</option><option value="featured">Everyday selection · 12</option><option value="numbered">Numbered references</option></select></label>
+                  <label class="field">Topic<select id="hadith-topic"><option value="">All topics</option></select></label>
+                  <label class="field">Publisher attribution<select id="hadith-attribution"><option value="">All attributions</option><option value="agreed">Bukhari &amp; Muslim</option><option value="bukhari">Bukhari listed</option><option value="parallel">Parallel reports</option><option value="different">Editions differ</option></select></label>
+                  <label class="field">Order<select id="hadith-order"><option value="">Suggested order</option><option value="id">HadeethEnc number</option><option value="book">Bukhari number first</option><option value="title">Title A–Z</option></select></label>
+                  <label class="check-option"><input id="learn-saved-only" type="checkbox"> Saved hadiths only</label>
+                  <button type="button" id="apply-filters">Show results</button>
+                </div>
+              </details>
+            </div>
+            <div id="topic-grid" hidden><p class="muted">Choose a topic to browse. Some narrations appear in more than one topic.</p><div id="topic-cards"></div></div>
+          </div>
+          <div id="active-filters" hidden><span></span><button id="learn-reset" type="button" hidden>Clear filters</button></div>
+          <div class="results-toolbar"><p id="learn-count" class="muted" role="status"></p><label id="jump-label"><span class="sr-only">Jump to results page</span><select id="hadith-jump"></select></label></div>
+          <div id="learn-empty" hidden><p id="empty-label">No matching hadiths. Try another phrase or clear your filters.</p><button id="learn-clear" type="button">Clear filters</button></div>
         </div>
         <div id="hadith-reading-controls"><label class="field">Language<select id="hadith-language"><option value="en">English</option><option value="ur">Urdu · اردو</option></select></label><details class="utility-panel"><summary>Reading options</summary><label class="field">Narration text size<select id="hadith-size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></label><label class="check-option"><input id="hadith-arabic" type="checkbox"> Always show Arabic text</label><p class="muted">Sources stay one tap away. Copying a narration includes its citation.</p></details></div>
         <p id="hadith-route-status" class="muted" role="status"></p><div id="hadith-list" data-size="standard"></div><div id="hadith-pagination" class="reader-pagination" hidden><button id="hadith-previous" type="button">Previous page</button><span id="hadith-page" class="muted" role="status"></span><button id="hadith-next" type="button">Next page</button></div>
       </div>
       <div id="hadith-reader-next" class="reader-pagination" hidden><button id="hadith-read-previous" type="button">← Previous hadith</button><button id="hadith-read-next" type="button">Next hadith →</button></div>
-      <div id="learn-practices" hidden><h2>A practice you can return to</h2><p>Choose one manageable action and connect it to a familiar moment. Your choice stays on Today until you change it. These ideas add no prescribed counts or special rewards.</p><div id="practice-ideas"></div></div>
+      <div id="learn-practices" hidden><h2>Daily routines</h2><p>Choose a routine to keep it on Today. You can change or remove it here.</p><div id="practice-ideas"></div></div>
       <div id="learn-stories" hidden><h2>Stories of the Prophets</h2><p>Brief English summaries of Quran passages. Open the cited verses to read the Arabic, English or Urdu in context.</p><div id="prophet-stories"></div></div>
       <details class="learning-method"><summary>Sources, editions &amp; accuracy</summary>
         <p id="learning-checked"></p>
-        <p>Arabic and translations are reproduced unchanged from HadeethEnc's official downloads, including publisher explanations and grading. The full library uses the publisher’s sahih grade and Bukhari attribution in both editions. The 12 everyday selections also have separately checked numbered references. HadeethEnc IDs are publisher identifiers, not Bukhari numbers. Some records combine parallel narrations; this is not a complete Bukhari edition.</p>
+        <p>Arabic and translations are reproduced unchanged from HadeethEnc's official downloads, including publisher explanations and grading. The full library uses the publisher’s sahih grade and Bukhari attribution in both editions. Numbered references are separate cross-checks. The wording can include more than one report. Topics and short headings are Akhlaq’s reading aids. HadeethEnc IDs are publisher identifiers, not Bukhari numbers. Some records combine parallel narrations; this is not a complete Bukhari edition.</p>
         <p id="learning-notice"></p>
         <p>Source checking is not a guarantee that human translations or editorial summaries are error-free. No independent scholarly review of this app has been completed. Consult a qualified scholar for personal religious rulings.</p>
         <p>HadeethEnc permits free reuse under its conditions: preserve content, credit the publisher, retain version and transcript information, report corrections, keep editions updated, and avoid inappropriate advertising. <a href="https://hadeethenc.com/en" target="_blank" rel="noopener noreferrer">Publisher and reuse terms ↗</a></p>
@@ -160,7 +202,7 @@
       <details id="learn-more" class="utility-panel"><summary>Duas, kalimat &amp; more</summary><nav class="topic-shortcuts" aria-label="More to explore"><a href="#essentials/duas">Duas</a><a href="#essentials/kalimat">Six kalimat</a><a href="#essentials/pillars">Pillars</a><a href="#essentials/calendar">Calendar</a></nav></details>
     </section>
     <section id="essentials" data-page="essentials" class="card" hidden>
-<a class="back-link" href="#learn">← Learn &amp; practise</a><h1>Your daily companion</h1><p>A little learning, at your own pace.</p>
+<a class="back-link" href="#learn">← Learn &amp; practise</a><h1>Today</h1><p>A little learning, at your own pace.</p>
 <nav class="learn-nav" aria-label="Companion topics"><a href="#essentials/duas">Duas</a><a href="#essentials/kalimat">Six kalimat</a><a href="#essentials/pillars">Pillars</a><a href="#essentials/calendar">Calendar</a></nav>
 <div id="companion-content"></div><p id="companion-status" role="status"></p>
 </section>
@@ -228,7 +270,10 @@
         </details>
         <details id="native-downloads" hidden>
           <summary>Offline audio</summary>
-          <p class="muted">Download this surah in the selected playback mode. Audio downloads use internet and phone storage; Quran text is already included.</p>
+          <p class="muted">Save the audio you choose here. Downloads use mobile data or Wi-Fi and phone storage. Urdu audio is streaming only. Quran text in all three languages is included.</p>
+          <label class="field">Recordings to save<select id="download-mode">
+            <option value="arabic">Arabic recitation</option><option value="both">Arabic and English</option><option value="english">English translation</option>
+          </select></label>
           <div class="reader-actions">
             <button id="native-download" type="button">Download this surah</button>
             <button id="native-download-pause" type="button">Pause downloads</button>
@@ -238,7 +283,7 @@
         </details>
         </details>
         <div class="reader-presets" role="group" aria-label="Reading and listening presets">
-          <span class="muted">Read &amp; listen verse by verse</span>
+          <span class="muted">Reading language</span>
           <button type="button" data-reader-preset="both">Arabic + English</button>
           <button type="button" data-reader-preset="arabic-urdu">Arabic + <span lang="ur" dir="rtl">اردو</span></button>
           <button type="button" data-reader-preset="arabic">Arabic only</button>
@@ -249,7 +294,7 @@
             <button id="quran-play" type="button" class="primary">Play from this verse</button><p id="reader-mode-label" class="muted"></p>
           </div>
         </div>
-        <p id="quran-audio-credit" class="muted" hidden>Urdu voice: Shamshad Ali Khan via EveryAyah. The recording may use different wording from the displayed Junagarhi translation.</p>
+        <p id="quran-audio-credit" class="muted" hidden>Urdu streams from EveryAyah. Shamshad Ali Khan’s recording may differ from the Junagarhi text.</p>
         <p id="quran-save-status" class="muted" role="status"></p>
         <p id="quran-language-status" class="muted" role="status"></p>
         <button type="button" id="quran-urdu-retry" hidden>Retry Urdu download</button>
@@ -263,7 +308,7 @@
         <details class="quran-sources">
           <summary>Quran sources</summary>
           <p class="muted">English translation by <a href="https://quranenc.com/en/browse/english_rwwad" target="_blank" rel="noopener noreferrer">Rowwad Translation Center via QuranEnc</a> <span id="quran-version"></span>. Arabic Uthmani text from the <a href="https://tanzil.net/docs/Text_License" target="_blank" rel="noopener noreferrer">Tanzil Project</a>. English audio from <a href="https://quranenc.com/en/audio" target="_blank" rel="noopener noreferrer">QuranEnc</a>. Arabic recitation by Mishary Rashid Alafasy via <a href="https://alquran.cloud/cdn" target="_blank" rel="noopener noreferrer">Al Quran Cloud</a>.</p>
-          <p class="muted">Urdu translation by <a href="https://quranenc.com/en/browse/urdu_junagarhi" target="_blank" rel="noopener noreferrer">Muhammad Ibrahim Junagarhi via QuranEnc</a> <span id="quran-urdu-version"></span>. Urdu audio is read by <a href="https://everyayah.com/recitations_ayat.html" target="_blank" rel="noopener noreferrer">Shamshad Ali Khan via EveryAyah</a>; its wording may differ from the displayed translation.</p>
+          <p class="muted">Urdu translation by <a href="https://quranenc.com/en/browse/urdu_junagarhi" target="_blank" rel="noopener noreferrer">Muhammad Ibrahim Junagarhi via QuranEnc</a> <span id="quran-urdu-version"></span>. Urdu audio is read by <a href="https://everyayah.com/recitations_ayat.html" target="_blank" rel="noopener noreferrer">Shamshad Ali Khan via EveryAyah</a>. The Urdu recording may differ from the printed text. Quran data provided by <a href="https://quran.foundation/" rel="noopener noreferrer">Quran Foundation</a> for this stream.</p>
           <details><summary>Publisher and licence notices</summary><pre id="quran-notices"></pre></details>
         </details>
       </div>
@@ -466,7 +511,7 @@
         <p id="app-version">Akhlaq · Prayer, Quran and daily practice</p>
         <p>No account, ads or analytics. Prayer times and Qibla are calculated on your device. Quran text is included in the Android app; streaming and audio downloads need internet.</p>
         <p>For background listening, press Play, then lock your screen. Use the Android media notification to pause or resume. Force stop, restart or phone battery restrictions can stop playback.</p>
-        <p><a href="/privacy.html">Privacy policy</a> · <a href="/licenses.html">Open-source notices</a> · <a href="https://github.com/aliahmed7866/Akhlaq/issues" target="_blank" rel="noopener noreferrer">Help &amp; report a problem ↗</a></p>
+        <p><a href="/privacy.html">Privacy policy</a> · <a href="/licenses.html">Open-source notices</a> · <a href="https://github.com/aliahmed7866/Akhlaq/issues" target="_blank" rel="noopener noreferrer">Report an issue publicly ↗</a> · <a href="mailto:totastudiosupport@gmail.com">Email support</a></p>
         <p class="muted">Quran → Sources lists text editions, audio providers and publisher notices. Compare calculated prayer times with your mosque. Keep the compass away from metal and calibrate it before use.</p>
         <div id="native-data-controls" hidden>
           <button id="erase-app-data" type="button">Erase my data…</button>

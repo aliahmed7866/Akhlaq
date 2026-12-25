@@ -64,7 +64,7 @@ export function setupCompanion({stored,save,today,getSettings,calculate}) {
       data.pillars.forEach(p=>{const card=el('article');card.className='learning-card';card.append(el('h3',p.title),el('p',p.summary),source(p.source));box.append(card);});
     } else {
       box.append(el('h2','Quranic duas'),el('p','Open a passage for its complete Arabic text, English or Urdu translation, source notices and verse-by-verse listening. Some verses include both supplication and surrounding context.'));
-      data.duas.forEach(d=>{const card=el('article');card.className='learning-card';card.append(el('h3',d.title),source('#quran/'+d.ref,'Read & listen · Quran '+d.ref));box.append(card);});
+      data.duas.forEach(d=>{const card=el('article');card.className='learning-card';card.append(el('h3',d.title),source('#quran/'+d.ref,'Read & listen · Quran '+d.ref+(d.through?'–'+d.through:'')));box.append(card);});
     }
   }
   function syncAlerts(explicit=false) {

@@ -1,5 +1,5 @@
 {
-  "reviewedOn": "2026-11-15",
+  "reviewedOn": "2026-12-25",
   "notice": "Original English learning summaries, not new scripture translations or fatwas. Arabic kalimat are traditional devotional wording; variants exist. The six-part collection is a teaching aid, not a single six-part prophetic narration. No fixed recitation count or special reward is assigned here.",
   "kalimaSource": "https://islamqa.org/hanafi/zamzam-academy/20483/",
   "kalimat": [
@@ -86,7 +86,7 @@
     },
     {
       "title": "Ease in a difficult task",
-      "ref": "20:25"
+      "ref": "20:25", "through": 28
     },
     {
       "title": "Calling to Allah in distress",
@@ -184,6 +184,7 @@
       "refs": [
         "https://sunnah.com/bukhari:1992",
         "https://sunnah.com/muslim:1141a",
+        "https://sunnah.com/muslim:1141b",
         "#quran/22:37"
       ]
     }

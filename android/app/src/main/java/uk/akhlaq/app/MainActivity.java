@@ -132,7 +132,10 @@ public class MainActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (local(request.getUrl())) return false;
-                if (request.isForMainFrame() && List.of("https", "http").contains(request.getUrl().getScheme())) {
+                if (request.isForMainFrame() && "mailto:totastudiosupport@gmail.com".equals(request.getUrl().toString())) {
+                    try { startActivity(new Intent(Intent.ACTION_SENDTO, request.getUrl())); }
+                    catch (Exception unavailable) { android.widget.Toast.makeText(MainActivity.this, "Email totastudiosupport@gmail.com", android.widget.Toast.LENGTH_LONG).show(); }
+                } else if (request.isForMainFrame() && "https".equals(request.getUrl().getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl())); } catch (Exception ignored) { }
                 }
                 return true;
@@ -181,6 +184,7 @@ public class MainActivity extends Activity {
         try {
             String action = command.getString("action");
             if (action.equals("download")) {
+                if (!QuranQueue.downloadable(command.optString("mode"))) throw new IllegalArgumentException("Urdu audio is streaming only");
                 notifications();
                 List<QuranQueue.Track> tracks = tracks(command);
                 for (QuranQueue.Track track : tracks) {
@@ -197,17 +201,21 @@ public class MainActivity extends Activity {
                 failure = "";
                 switch (action) {
                     case "play" -> {
-                        notifications();
                         ArrayList<MediaItem> items = new ArrayList<>();
                         for (QuranQueue.Track track : tracks(command)) items.add(PlaybackService.item(track));
                         double seconds = command.optDouble("seconds", 0);
                         if (!Double.isFinite(seconds) || seconds < 0 || seconds > 86400) throw new IllegalArgumentException("Invalid listening position");
+                        controller.pause();
+                        controller.stop();
                         controller.setMediaItems(items, 0, (long)(seconds * 1000));
                         controller.setPlaybackSpeed(speed(command));
-                        controller.prepare();
-                        controller.setPlayWhenReady(command.optBoolean("start", true));
+                        if (command.optBoolean("start", true)) {
+                            notifications();
+                            controller.prepare();
+                            controller.play();
+                        }
                     }
-                    case "resume" -> { controller.prepare(); controller.play(); }
+                    case "resume" -> { notifications(); controller.prepare(); controller.play(); }
                     case "pause" -> controller.pause();
                     case "stop" -> { controller.stop(); controller.clearMediaItems(); }
                     case "speed" -> controller.setPlaybackSpeed(speed(command));
@@ -241,7 +249,7 @@ public class MainActivity extends Activity {
                     .put("duration", Math.max(0, controller.getDuration()) / 1000.0).put("playing", controller.getPlayWhenReady())
                     .put("buffering", controller.getPlaybackState() == Player.STATE_BUFFERING)
                     .put("finished", controller.getPlaybackState() == Player.STATE_ENDED).put("speed", controller.getPlaybackParameters().speed);
-                if (controller.getPlayerError() != null) json.put("error", "Recording unavailable. Connect to the internet or download this surah, then retry.").put("playing", false);
+                if (controller.getPlayerError() != null) json.put("error", "Recording unavailable. Check your connection and try again. Urdu audio requires internet.").put("playing", false);
             }
             state = json.toString();
             if (visible && web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('akhlaq-native-state',{detail:" + state + "}))", null);

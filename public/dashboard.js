@@ -5,7 +5,7 @@ export const destinations = [
   { title: 'Find Qibla', detail: 'Direction, live compass and alignment', href: '#qibla', group: 'Daily', words: 'kaaba makkah direction compass' },
   { title: 'Dhikr counter', detail: 'A quiet moment with a personal target', href: '#dhikr', group: 'Daily', words: 'tasbih tasbeeh count remembrance' },
   { title: 'Daily practice', detail: 'Prayer log, habits and private reflections', href: '#practice', group: 'Daily', words: 'journal diary history progress habit reflection' },
-  { title: 'Hadith library', detail: 'Search Arabic, English and Urdu', href: '#learn/hadith', group: 'Learn', words: 'bukhari sunnah saved narration' },
+  { title: 'Hadith library', detail: 'Browse 23 topics or search in three languages', href: '#learn/hadith', group: 'Learn', words: 'bukhari muslim hadeeth ahadith hadiths sunnah saved narration reference arabic urdu english hadeethenc index' },
   { title: 'Quranic duas', detail: 'Supplications with their Quran references', href: '#essentials/duas', group: 'Learn', words: 'dua supplication forgiveness parents' },
   { title: 'Stories of the Prophets', detail: 'Brief readings with cited verses', href: '#learn/stories', group: 'Learn', words: 'story prophet history' },
   { title: 'Choose a daily routine', detail: 'Connect a small action to your day', href: '#learn/practices', group: 'Learn', words: 'routine kindness practice habit' },

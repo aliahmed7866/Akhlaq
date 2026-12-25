@@ -295,7 +295,7 @@ export function setupQuran({ stored, save, today }) {
     byId('quran-background-help').textContent = 'Android plays recitation independently of this screen, with lock-screen controls. Use Stop to end playback. Download a surah below for offline listening.';
     window.addEventListener('akhlaq-native-state', syncNative);
     byId('native-download').addEventListener('click', () => {
-      if (selection) nativeCommand({ action: 'download', chapter: selection.chapter, verse: 1, mode: voiceSelect.value });
+      if (selection) nativeCommand({ action: 'download', chapter: selection.chapter, verse: 1, mode: byId('download-mode').value });
     });
     byId('native-download-pause').addEventListener('click', () => nativeCommand({ action: 'pauseDownloads' }));
     byId('native-download-clear').addEventListener('click', () => {

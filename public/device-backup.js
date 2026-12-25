@@ -16,7 +16,7 @@ function allowed(key) {
 export function validateDeviceBackup(input) {
   if (!record(input) || input.app !== 'akhlaq' || input.version !== 2 || !record(input.records)) throw new Error('Choose a full Akhlaq backup.');
   const entries = Object.entries(input.records);
-  if (entries.length > 20000 || JSON.stringify(input).length > 4000000) throw new Error('Backup exceeds the 4 MB limit.');
+  if (entries.length > 20000 || new TextEncoder().encode(JSON.stringify(input)).byteLength > 4000000) throw new Error('Backup exceeds the 4 MB limit.');
   for (const [key, value] of entries) {
     if (!allowed(key) || !record(value) || JSON.stringify(value).length > 256000) throw new Error('The backup contains an unsupported record.');
   }
@@ -58,7 +58,7 @@ export function setupDeviceBackup() {
       // Flush any reflection draft before collecting the snapshot.
       window.dispatchEvent(new Event('akhlaq-before-backup'));
       const backup = collectDeviceBackup(localStorage);
-      downloadFile('akhlaq-device-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(backup, null, 2), 'application/json');
+      downloadFile('akhlaq-device-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(backup), 'application/json');
       status.textContent = window.AkhlaqNative ? 'Choose a private location. Wait for “File saved” before uninstalling.' : 'Backup download requested. Check that the file was saved before uninstalling.';
     } catch { status.textContent = 'Could not prepare a complete backup. Keep the app installed and check available storage.'; }
   };

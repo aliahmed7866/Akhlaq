@@ -18,6 +18,9 @@ public final class QuranQueue {
             default -> throw new IllegalArgumentException("Unknown playback mode");
         };
     }
+    public static boolean downloadable(String mode) {
+        return "arabic".equals(mode) || "english".equals(mode) || "both".equals(mode);
+    }
     public List<Track> build(int chapter, int verse, String mode, boolean single, String firstPart) throws JSONException {
         if (chapter < 1 || chapter > chapters.length()) throw new IllegalArgumentException("Unknown surah");
         JSONObject surah = chapters.getJSONObject(chapter - 1);

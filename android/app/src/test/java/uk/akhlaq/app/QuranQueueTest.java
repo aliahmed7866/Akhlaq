@@ -27,6 +27,10 @@ public class QuranQueueTest {
         assertEquals(1, catalog().build(1, 1, "arabic-urdu", true, "urdu").size());
         assertTrue(catalog().build(1, 1, "urdu", false, "urdu").stream().allMatch(t -> t.part().equals("urdu")));
     }
+    @Test public void downloadModesAreIndependentOfReadingLanguages() {
+        for (String mode : List.of("both", "english", "arabic")) assertTrue(QuranQueue.downloadable(mode));
+        for (String mode : List.of("urdu", "arabic-urdu", "", "other")) assertFalse(QuranQueue.downloadable(mode));
+    }
     @Test public void invalidBridgeRequestsCannotChooseArbitrarySources() throws Exception {
         assertThrows(IllegalArgumentException.class, () -> catalog().build(0, 1, "both", false, "arabic"));
         assertThrows(IllegalArgumentException.class, () -> catalog().build(1, 99, "both", false, "arabic"));

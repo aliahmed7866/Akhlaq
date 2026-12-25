@@ -5,6 +5,7 @@ import androidx.media3.database.StandaloneDatabaseProvider;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.datasource.cache.*;
 import androidx.media3.exoplayer.offline.DownloadManager;
+import androidx.media3.exoplayer.offline.DownloadCursor;
 import java.io.File;
 import java.util.concurrent.Executors;
 
@@ -23,6 +24,23 @@ public final class AudioStore {
             cache = new SimpleCache(new File(app.getFilesDir(), "quran-audio"), new NoOpCacheEvictor(), database);
             downloads = new DownloadManager(app, database, cache, upstream(), Executors.newFixedThreadPool(2));
             downloads.setMaxParallelDownloads(2);
+            // Retire only legacy managed copies of stream-only Urdu tracks.
+            downloads.addListener(new DownloadManager.Listener() {
+                @Override public void onInitialized(DownloadManager manager) {
+                    android.os.Handler main = new android.os.Handler(manager.getApplicationLooper());
+                    new Thread(() -> {
+                        try (DownloadCursor cursor = manager.getDownloadIndex().getDownloads()) {
+                            while (cursor.moveToNext()) {
+                                var request = cursor.getDownload().request;
+                                if ("everyayah.com".equalsIgnoreCase(request.uri.getHost()))
+                                    main.post(() -> manager.removeDownload(request.id));
+                            }
+                        } catch (java.io.IOException unavailable) {
+                            android.util.Log.w("AudioStore", "Will retry offline audio maintenance on next start");
+                        }
+                    }, "audio-maintenance").start();
+                }
+            });
         }
         return downloads;
     }

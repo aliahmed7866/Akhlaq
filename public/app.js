@@ -153,6 +153,7 @@ function showSchedule(data) {
   } catch {
     byId('hijri-date').textContent = '';
   }
+  byId('salah').classList.toggle('example-times', !settings.locatedAt && settings.city !== 'Manual coordinates');
   byId('location-freshness').textContent = settings.locatedAt ? 'Location saved · refresh after travelling.' : settings.city === 'Manual coordinates' ? 'Using your saved coordinates.' : 'Example times · use your location to personalise.';
   companion.refresh(data);
   byId('schedule-location').textContent = (settings.city || 'Custom location') + ' · ' + schedule.zone.replaceAll('_', ' ');
@@ -212,6 +213,9 @@ function updateCountdown() {
     if (!times[key]) return [];
     return [{ key, label, prayerDay, time: Date.parse(times[key]) }];
   })).filter(({ time }) => time > now).sort((a, b) => a.time - b.time)[0];
+  const {sunrise,maghrib} = schedule.days[0].times;
+  const daylight = now >= Date.parse(sunrise) && now < Date.parse(maghrib);
+  byId('salah').dataset.sky = daylight ? 'day' : 'night';
   const minutes = upcoming ? Math.ceil((upcoming.time - now) / 60000) : 0;
   const date = upcoming ? dateInZoneFor(new Date(upcoming.time), schedule.zone) : null;
   byId('next-name').textContent = upcoming?.label || '—';
