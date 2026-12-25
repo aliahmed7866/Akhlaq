@@ -14,6 +14,16 @@ test('all 1018 offline hadith records preserve complete EN/UR publisher fields, 
   assert.equal(new Set(index.hadiths.map(h => h.id)).size, 1018);
   assert.equal(index.hadiths.filter(h => h.featured).length, 12);
   assert.deepEqual(index.editions, featured.editions);
+  const {references} = JSON.parse(await readFile(new URL('../content/bukhari-references.json', import.meta.url)));
+  assert.equal(Object.keys(references).length,36);
+  assert.equal(new Set(index.hadiths.filter(h => h.bukhari).map(h => h.bukhari)).size,48);
+  assert.equal(index.hadiths.filter(h=>h.bukhari).length,48);
+  assert.equal(index.topics.length,23);
+  assert.ok(index.hadiths.every(h => h.topics.length && h.topics.every(t => index.topics.includes(t))));
+  assert.deepEqual(index.hadiths.filter(h => h.attribution==='different').map(h=>h.id),['10883']);
+  assert.equal(index.hadiths.filter(h => h.attribution==='agreed').length,818);
+  assert.equal(index.hadiths.filter(h => h.attribution==='bukhari').length,197);
+  assert.equal(index.hadiths.filter(h => h.attribution==='parallel').length,2);
   let count = 0;
   for (const [chunk, meta] of Object.entries(index.chunks)) {
     const body = assets.get('/hadith/' + chunk + '.json').body;
@@ -39,7 +49,13 @@ test('all 1018 offline hadith records preserve complete EN/UR publisher fields, 
         assert.ok(record.hadith_text && record.hadith_text_ar);
         assert.equal(typeof record.explanation, "string");
       }
-      if (entry.featured) assert.deepEqual(row.translations, featured.hadiths.find(h => h.id === row.id).translations);
+      if (entry.featured) {
+        const source = featured.hadiths.find(h => h.id === row.id);
+        assert.deepEqual(row.translations, source.translations);
+        assert.equal(entry.bukhari,source.bukhari);
+      } else if (Object.hasOwn(references,row.id)) {
+        assert.deepEqual([entry.bukhari,entry.label],references[row.id]);
+      }
       else assert.equal(entry.bukhari, null, 'Never fabricate a Bukhari number from a publisher ID');
     }
   }
