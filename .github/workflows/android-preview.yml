@@ -2,7 +2,7 @@ name: Android preview APK
 on:
   push:
     branches: [android-standalone, release/akhlaq-3.0.0]
-    paths-ignore: ['store/**', 'docs/**', '*.md', '.github/workflows/demo.yml', 'scripts/record-demo.sh']
+    paths-ignore: ['store/**', 'docs/**', '*.md', '.github/workflows/demo.yml', 'scripts/record-demo.sh', 'scripts/check-origins.py', '.github/workflows/edition-check.yml']
   pull_request:
     branches: [android-standalone, enhance/qibla-hadith-2.9]
   workflow_dispatch:
@@ -44,6 +44,7 @@ jobs:
           python scripts/check-quran-navigation-browser.py
           python scripts/check-interface-browser.py
           python scripts/check-deep-ui-browser.py
+          python scripts/check-index-browser.py
           python scripts/check-refinement-browser.py
           python scripts/check-learning-browser.py
           python scripts/check-player-browser.py

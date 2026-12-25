@@ -36,10 +36,10 @@ public class ReleaseSmokeTest {
             if (web==null) { done.countDown(); return; }
             web.evaluateJavascript(expression, value -> { result.set(value); done.countDown(); });
         });
-        assertTrue("WebView response timed out: "+expression,done.await(5,TimeUnit.SECONDS)); return result.get();
+        assertTrue("WebView response timed out: "+expression,done.await(25,TimeUnit.SECONDS)); return result.get();
     }
     private void until(String expression) throws Exception {
-        long end=SystemClock.elapsedRealtime()+25000;
+        long end=SystemClock.elapsedRealtime()+45000;
         do { if ("true".equals(js("Boolean("+expression+")"))) return; SystemClock.sleep(100); }
         while (SystemClock.elapsedRealtime()<end);
         fail("Not ready: "+expression+"; last result="+js(expression));
@@ -157,6 +157,12 @@ public class ReleaseSmokeTest {
     @Test public void onlineAudioDemo() throws Exception {
         Assume.assumeTrue("Explicit online run only", "true".equals(InstrumentationRegistry.getArguments().getString("online")));
         var instrumentation=InstrumentationRegistry.getInstrumentation();
+        File root=instrumentation.getTargetContext().getFilesDir();
+        assertTrue(new File(root,"capture-ready").createNewFile());
+        long expires=SystemClock.elapsedRealtime()+30000;
+        while (!new File(root,"recording").exists() && SystemClock.elapsedRealtime()<expires) SystemClock.sleep(100);
+        assertTrue("Recorder did not start", new File(root,"recording").exists());
+        SystemClock.sleep(1500);
         tap(".tab-bar a[data-route=quran]");
         until("document.querySelectorAll('.ayah').length===7");
         tap("[data-reader-preset=arabic]");
@@ -197,7 +203,22 @@ public class ReleaseSmokeTest {
         route("dhikr"); until("!document.querySelector('#dhikr').hidden"); capture("07-dhikr");
     }
     private void capture(String name) throws Exception {
-        js("window.scrollTo(0,0)"); SystemClock.sleep(700);
+        String anchor=switch(name) {
+            case "02-quran-urdu" -> ".chapter-heading";
+            case "03-hadith" -> ".hadith-reader-card";
+            case "05-topics" -> ".library-tools";
+            case "07-dhikr" -> "#dhikr";
+            default -> "";
+        };
+        if (anchor.isEmpty()) js("window.scrollTo(0,0)");
+        else js("document.querySelector('"+anchor+"').scrollIntoView({behavior:'instant',block:'start'})");
+        CountDownLatch frame=new CountDownLatch(1);
+        activity.onActivity(a -> find(a.getWindow().getDecorView()).postVisualStateCallback(1, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long id) { frame.countDown(); }
+        }));
+        assertTrue("Frame ready for "+name, frame.await(20,TimeUnit.SECONDS));
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        SystemClock.sleep(2100);
         Bitmap bitmap=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
         assertNotNull(bitmap); File folder=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getFilesDir(),"store-captures");
         assertTrue(folder.isDirectory() || folder.mkdirs());

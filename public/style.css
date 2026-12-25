@@ -823,7 +823,8 @@ button, select, a.small-button { min-height: 48px; }
 #topic-grid p { font-size:.85rem; }
 #topic-cards { margin-top:.65rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:.42rem; }
 #topic-cards button { display:flex; align-items:center; justify-content:space-between; text-align:start; font-size:.86rem; gap:.36rem; padding:.65rem; }
-#topic-cards button span + span { font-size:.79rem; color:var(--green); font-variant-numeric:tabular-nums; }
+#topic-cards button span:first-child { min-width:0; text-wrap:balance; }
+#topic-cards button span + span { white-space:nowrap; flex:none; font-size:.79rem; color:var(--green); font-variant-numeric:tabular-nums; }
 #active-filters { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; font-size:.86rem; color:var(--green); font-weight:600; }
 #learn-reset { background:transparent; border:none; padding:.35rem 0; text-decoration:underline; }
 #learn-count, #hadith-jump { font-size:.82rem; }
@@ -882,4 +883,17 @@ button, select, a.small-button { min-height: 48px; }
   .masthead-actions .ui-icon { display:inline; }
   .masthead-actions :is(#open-explore,[data-route="settings"]) span { display:none; }
   .masthead-actions :is(#open-explore,[data-route="settings"]) { width:46px; justify-content:center; background:var(--deep); border-color:var(--border); }
+}
+
+
+/* A reader can open any topic attached to the current report. */
+.reader-topics { border-top:1px solid var(--border); margin-top:1.2rem; padding-top:.8rem; }
+.reader-topics p { font-size:.84rem; color:var(--muted); margin-bottom:.5rem; }
+.reader-topics button { padding:.55rem .8rem; font-size:.9rem; text-align:start; }
+.qibla-setup .compass-art { width:4.75rem; max-width:25%; height:auto; flex:none; color:var(--green); }
+.qibla-instructions { display:flex; gap:1rem; align-items:center; }
+.qibla-instructions p { margin:0; }
+#qibla .qibla-setup > .small-button { display:flex; justify-content:center; width:100%; }
+@media (max-width:355px) {
+  .qibla-setup .compass-art { display:none; }
 }

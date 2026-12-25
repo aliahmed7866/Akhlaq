@@ -21,7 +21,7 @@ for name in 01-today 02-quran-urdu 03-hadith 04-duas 05-topics 06-practice 07-dh
   adb exec-out run-as uk.akhlaq.app.preview cat "files/store-captures/$name.png" > "android/app/build/device-evidence/screenshots/$name.png" || true
 done
 python3 - "$result" <<'PY'
-import json, os, struct, subprocess, sys
+import hashlib, json, os, struct, subprocess, sys
 from pathlib import Path
 root=Path('android/app/build/device-evidence')
 captures=[]
@@ -31,9 +31,9 @@ for path in sorted((root/'screenshots').glob('*.png')):
         print(f'Screenshot collection failed for {path.name}: {data[:200]!r}',file=sys.stderr)
         path.unlink(); continue
     w,h=struct.unpack('>II',data[16:24])
-    captures.append({'file':path.name,'width':w,'height':h})
+    captures.append({'file':path.name,'width':w,'height':h,'sha256':hashlib.sha256(data).hexdigest()})
 report={'commit':os.getenv('GITHUB_SHA'),'api':subprocess.check_output(['adb','shell','getprop','ro.build.version.sdk'],text=True).strip(),'captureType':'Android emulator; actual bundled debug app; no fake bridge','testExitCode':int(sys.argv[1]),'network':'Wi-Fi and mobile data disabled during tests','screenshots':captures}
 (root/'evidence.json').write_text(json.dumps(report,indent=2)+'\n')
-if not int(sys.argv[1]): assert len(captures)==7, 'Missing store captures'
+if not int(sys.argv[1]): assert len({c['sha256'] for c in captures})==7, 'Missing or repeated store captures'
 PY
 exit "$result"

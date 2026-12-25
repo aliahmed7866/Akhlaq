@@ -63,7 +63,7 @@ export function setupCompanion({stored,save,today,getSettings,calculate}) {
       box.append(el('h2','Five pillars of Islam'),el('p','An introduction based on Sahih al-Bukhari 8. These summaries do not replace learning the conditions and exemptions from a qualified teacher.'));
       data.pillars.forEach(p=>{const card=el('article');card.className='learning-card';card.append(el('h3',p.title),el('p',p.summary),source(p.source));box.append(card);});
     } else {
-      box.append(el('h2','Quranic duas'),el('p','Open a passage for its complete Arabic text, English or Urdu translation, source notices and verse-by-verse listening. Some verses include both supplication and surrounding context.'));
+      box.append(el('h2','Quranic duas'),el('p','Read each dua in its Quranic context, with Arabic text, English or Urdu translation and verse-by-verse audio.'));
       data.duas.forEach(d=>{const card=el('article');card.className='learning-card';card.append(el('h3',d.title),source('#quran/'+d.ref,'Read & listen · Quran '+d.ref+(d.through?'–'+d.through:'')));box.append(card);});
     }
   }

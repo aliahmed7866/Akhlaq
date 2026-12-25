@@ -2,7 +2,7 @@ name: Verify Play candidate
 on:
   push:
     branches: [release/akhlaq-3.0.0]
-    paths-ignore: ['docs/**', 'store/**', '*.md', '.github/workflows/demo.yml', 'scripts/record-demo.sh', 'scripts/compare-editions.py', '.github/workflows/edition-check.yml']
+    paths-ignore: ['docs/**', 'store/**', '*.md', '.github/workflows/demo.yml', 'scripts/record-demo.sh', 'scripts/check-origins.py', 'scripts/compare-editions.py', '.github/workflows/edition-check.yml']
   workflow_dispatch:
 permissions:
   contents: read

@@ -276,6 +276,21 @@ export function setupLearning({ stored, save, today }) {
     const actions = node('div', undefined, 'reader-actions');
     actions.append(copyButton('Copy text & source', record.hadith_text + '\n\n' + citation));
     box.append(sources, actions, copyStatus);
+    const explore = node('div', undefined, 'reader-topics');
+    const buttons = node('div', undefined, 'reader-actions');
+    explore.append(node('p','More in these topics'),buttons);
+    for (const name of hadith.topics) {
+      const button = node('button',name);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        reset();
+        topic.value = name;
+        browseFocus = '';
+        location.replace('#learn/hadith');
+      });
+      buttons.append(button);
+    }
+    box.append(explore);
     for (const id of hadith.related || []) {
       const a = link('Related reading · HadeethEnc ' + id, '#learn/hadith/' + id);
       a.classList.add('related-link');

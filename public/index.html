@@ -178,7 +178,7 @@
                 </div>
               </details>
             </div>
-            <div id="topic-grid" hidden><p class="muted">Choose a topic to browse. Some narrations appear in more than one topic.</p><div id="topic-cards"></div></div>
+            <div id="topic-grid" hidden><p class="muted">Choose a topic. A narration can appear in several topics.</p><div id="topic-cards"></div></div>
           </div>
           <div id="active-filters" hidden><span></span><button id="learn-reset" type="button" hidden>Clear filters</button></div>
           <div class="results-toolbar"><p id="learn-count" class="muted" role="status"></p><label id="jump-label"><span class="sr-only">Jump to results page</span><select id="hadith-jump"></select></label></div>
@@ -202,7 +202,7 @@
       <details id="learn-more" class="utility-panel"><summary>Duas, kalimat &amp; more</summary><nav class="topic-shortcuts" aria-label="More to explore"><a href="#essentials/duas">Duas</a><a href="#essentials/kalimat">Six kalimat</a><a href="#essentials/pillars">Pillars</a><a href="#essentials/calendar">Calendar</a></nav></details>
     </section>
     <section id="essentials" data-page="essentials" class="card" hidden>
-<a class="back-link" href="#learn">← Learn &amp; practise</a><h1>Today</h1><p>A little learning, at your own pace.</p>
+<a class="back-link" href="#learn">← Back to Learn</a><h1>Essentials</h1>
 <nav class="learn-nav" aria-label="Companion topics"><a href="#essentials/duas">Duas</a><a href="#essentials/kalimat">Six kalimat</a><a href="#essentials/pillars">Pillars</a><a href="#essentials/calendar">Calendar</a></nav>
 <div id="companion-content"></div><p id="companion-status" role="status"></p>
 </section>
@@ -316,7 +316,15 @@
       <section id="qibla" data-page="qibla" hidden class="card" aria-labelledby="qibla-title">
         <div class="card-head"><div><h2 id="qibla-title">Find your Qibla</h2><p id="qibla-location">Use your location to begin.</p></div><button id="qibla-gps" type="button">Use current location</button></div>
         <p id="qibla-location-status" class="muted" role="status"></p>
-        <div id="qibla-setup" class="qibla-setup"><p>Set your location, then hold your phone flat to find the direction.</p><a class="small-button" href="#settings/qibla-location">Enter location manually</a></div>
+        <div id="qibla-setup" class="qibla-setup"><div class="qibla-instructions">
+          <svg class="compass-art" viewBox="0 0 86 86" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="43" cy="43" r="39"/><circle cx="43" cy="43" r="34" opacity=".5"/>
+            <path d="M43 8v7m0 56v7M8 43h7m56 0h7M19 19l4 4m40 40 4 4M19 67l4-4m40-40 4-4"/>
+            <path d="M43 19 34 43l9-4 9 4z" stroke="none" fill="#dea955"/><path d="M43 67 34 43l9 4 9-4z" stroke="none" fill="currentColor"/>
+            <circle cx="43" cy="43" r="2" fill="currentColor"/>
+          </svg>
+          <p>Hold your phone flat and away from metal. Turn until the gold marker reaches the top of the dial.</p>
+        </div><a class="small-button" href="#settings/qibla-location">Enter location manually</a></div>
         <div class="compass-stage" id="compass-stage">
           <div class="compass-actions"><button id="compass" type="button" class="primary" aria-pressed="false" disabled>Start compass</button><button id="compass-recheck" type="button" hidden>Recheck</button></div>
           <p class="compass-top">↑ Point this end of your phone towards Qibla</p>
