@@ -32,4 +32,4 @@ Inspect the Play-delivered build on real phones. Test prayer reminders, Doze, se
 
 ## Foreground services
 
-The [silent emulator recording](https://raw.githubusercontent.com/aliahmed7866/Akhlaq/refs/heads/release/akhlaq-3.0.0/docs/play-services.mp4) shows user-initiated Quran playback with Android media controls in the first 22 seconds. From 23 seconds through the end it shows a requested offline download, ending with seven audio parts saved. This is review evidence from a clean Android 15 preview build, with no personal user records or recitation audio. [Video file on GitHub](play-services.mp4).
+The [silent emulator recording](SERVICE-DEMO.md) shows user-initiated Quran playback with Android media controls in the first 22 seconds. From 23 seconds through the end it shows a requested offline download, ending with seven audio parts saved. This is review evidence from a clean Android 15 preview build, with no personal user records or recitation audio. [Video file on GitHub](play-services.mp4).

@@ -5,7 +5,7 @@
     "contentRights": null,
     "physicalDeviceChecks": null,
     "dataSafety": null,
-    "foregroundServiceDeclarations": "https://raw.githubusercontent.com/aliahmed7866/Akhlaq/refs/heads/release/akhlaq-3.0.0/docs/play-services.mp4",
+    "foregroundServiceDeclarations": "https://github.com/aliahmed7866/Akhlaq/blob/release/akhlaq-3.0.0/docs/SERVICE-DEMO.md",
     "contentRatingAndAudience": null,
     "playTestingAndAccountAccess": null
   }
