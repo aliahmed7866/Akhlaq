@@ -17,6 +17,12 @@ def policy():
     result['signedIn']=False
     assert result['containsPolicy']
     return result
+def reviewer():
+    meta,page=fetch('https://github.com/aliahmed7866/Akhlaq/blob/release/akhlaq-3.0.0/docs/SERVICE-DEMO.md')
+    info,preview=fetch('https://raw.githubusercontent.com/aliahmed7866/Akhlaq/refs/heads/release/akhlaq-3.0.0/docs/service-preview.webp')
+    assert preview==Path('docs/service-preview.webp').read_bytes()
+    assert b'service-preview.webp' in page and b'play-services.mp4' in page
+    return {**meta,'signedIn':False,'previewType':info['mime'],'bytes':len(preview),'sha256':hashlib.sha256(preview).hexdigest()}
 def demo():
     meta,data=fetch('https://raw.githubusercontent.com/aliahmed7866/Akhlaq/refs/heads/release/akhlaq-3.0.0/docs/play-services.mp4')
     assert data==Path('docs/play-services.mp4').read_bytes()
@@ -36,7 +42,7 @@ def adhan():
     assert url
     meta,data=fetch(url[0].decode())
     return {**meta,'unchanged':data==Path('public/adhan.oga').read_bytes(),'sha256':hashlib.sha256(data).hexdigest()}
-checks={'privacy':policy,'service-demo':demo,'arabic':tanzil,'adhan':adhan,
+checks={'privacy':policy,'demo-page':reviewer,'service-demo':demo,'arabic':tanzil,'adhan':adhan,
         'en-audio':lambda:short('https://d.quranenc.com/data/audio/english_rwwad/001001.mp3'),
         'ur-audio':lambda:short('https://everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/001001.mp3'),
         'ar-audio':lambda:short('https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3')}
