@@ -1,0 +1,48 @@
+name: Online service demonstration
+on:
+  push:
+    branches: [release/akhlaq-3.0.0]
+    paths: ['.github/workflows/demo.yml', 'scripts/record-demo.sh', 'android/app/src/androidTest/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demonstrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=dev --ignore-scripts
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Assemble preview and instrumentation
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+      - name: Record real playback and download actions on a fresh emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: true
+          script: bash scripts/record-demo.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Akhlaq-service-capture
+          path: demo/
+          retention-days: 5

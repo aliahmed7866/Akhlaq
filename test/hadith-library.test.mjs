@@ -61,3 +61,29 @@ test('all 1018 offline hadith records preserve complete EN/UR publisher fields, 
   }
   assert.equal(count, index.hadiths.length);
 });
+
+import { parseHadithQuery, filterLibrary, buildSearchText } from '../public/learning.js';
+test('every assigned topic, multilingual reference and attribution resolves to the intended ID set', async () => {
+  const data = JSON.parse((await loadHadithAssets()).get('/hadith-index.json').body);
+  const texts = new Map(data.hadiths.map(h => [h.id,buildSearchText(h)]));
+  const find = (query='', options={})=>filterLibrary(data.hadiths,texts,{query,...options}).map(h=>h.id);
+  for (const name of data.topics) {
+    const entries=find('',{topic:name});
+    assert.ok(entries.length>0);
+    assert.deepEqual(entries,data.hadiths.filter(h=>h.topics.includes(name)).map(h=>h.id));
+    assert.equal(new Set(entries).size,entries.length);
+  }
+  for (const q of ['Bukhari 1','صحیح بخاری ۱','البخاري ١','Sahih al-Bukhari: 1','HadeethEnc #۴۵۶۰','id 004560']) assert.deepEqual(find(q),['4560'],q);
+  assert.deepEqual(find('HadeethEnc 1'),[]);
+  assert.deepEqual(find('...',{}),[]);
+  assert.deepEqual(find('',{attribution:'different'}),['10883']);
+  assert.deepEqual(find('',{saved:new Set(['5351','4560']),scope:'numbered',order:'book'}),['4560','5351']);
+  assert.equal(find('',{scope:'numbered'}).length,48);
+  assert.equal(find('',{scope:'featured'}).length,12);
+  assert.equal(data.hadiths.filter(h=>h.urduArabic).length,49);
+  assert.equal(parseHadithQuery('Bukhari: ٦١١٤').number,'6114');
+  for(const row of data.hadiths) {
+    assert.deepEqual(find('HadeethEnc '+row.id),[row.id]);
+    if(row.bukhari) assert.deepEqual(find('Bukhari '+row.bukhari),[row.id]);
+  }
+});

@@ -109,6 +109,79 @@ public class ReleaseSmokeTest {
         until("document.querySelectorAll('#prayers li').length===6");
         assertEquals("\"retained\"",js("localStorage.getItem('akhlaq-recovery-test')"));
     }
+    @Test public void topicsReferencesAndSavedHadiths() throws Exception {
+        route("learn/hadith"); until("document.querySelectorAll('#topic-cards button').length===23");
+        js("document.querySelector('#browse-topics').click(); document.querySelector('#topic-cards button').click()");
+        until("document.querySelector('#hadith-topic').value==='Character & speech'");
+        js("document.querySelector('#learn-reset').click(); const qEl=document.querySelector('#learn-query'); qEl.value='Bukhari ۱'; qEl.dispatchEvent(new Event('input'))");
+        until("document.querySelectorAll('[data-open-hadith]').length===1 && document.querySelector('#hadith-4560')");
+        js("document.querySelector('#hadith-4560 [data-save-hadith]').click()");
+        until("document.querySelector('#hadith-4560 button').getAttribute('aria-pressed')==='true'");
+        activity.recreate(); until("document.querySelectorAll('#prayers li').length===6");
+        route("learn/hadith"); until("document.querySelector('#hadith-saved-shortcut').textContent.includes('1')");
+        js("document.querySelector('#hadith-saved-shortcut').click()");
+        until("document.querySelector('#hadith-4560') && document.querySelectorAll('[data-open-hadith]').length===1");
+        route("learn/hadith/10883");
+        until("document.querySelector('#hadith-10883 .edition-note')?.textContent.includes('750')");
+    }
+    @Test public void decliningAudioLeavesReadingAvailable() throws Exception {
+        activity.onActivity(a -> a.getSharedPreferences("audio-access", 0).edit().clear().apply());
+        route("quran/1:1"); until("document.querySelectorAll('.ayah').length===7");
+        js("document.querySelector('#quran-play').click()");
+        onView(withText("Cancel")).perform(click());
+        assertEquals("false", js("!!JSON.parse(AkhlaqNative.status()).playing"));
+        assertEquals("7", js("document.querySelectorAll('.ayah').length"));
+        assertEquals("false",js("Array.from(document.querySelector('#download-mode').options).some(o=>o.value.includes('urdu'))"));
+    }
+
+    private void tap(String selector) throws Exception {
+        String expr="document.querySelector('"+selector+"')";
+        until(expr+"?.getBoundingClientRect().width>0");
+        js(expr+".scrollIntoView({block:'center',behavior:'instant'})");
+        SystemClock.sleep(1000);
+        String point=js("(()=>{const r="+expr+".getBoundingClientRect();return [(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio]})()");
+        org.json.JSONArray coords=new org.json.JSONArray(point);
+        int[] offset=new int[2];
+        activity.onActivity(a -> find(a.getWindow().getDecorView()).getLocationOnScreen(offset));
+        float x=(float)coords.getDouble(0)+offset[0], y=(float)coords.getDouble(1)+offset[1];
+        long down=SystemClock.uptimeMillis();
+        for (int type : new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}) {
+            MotionEvent e=MotionEvent.obtain(down,SystemClock.uptimeMillis(),type,x,y,0);
+            e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            InstrumentationRegistry.getInstrumentation().sendPointerSync(e);
+            e.recycle(); SystemClock.sleep(130);
+        }
+        SystemClock.sleep(650);
+    }
+    // Run separately on a new, network-enabled emulator for Play's service demonstration.
+    @Test public void onlineAudioDemo() throws Exception {
+        Assume.assumeTrue("Explicit online run only", "true".equals(InstrumentationRegistry.getArguments().getString("online")));
+        var instrumentation=InstrumentationRegistry.getInstrumentation();
+        tap(".tab-bar a[data-route=quran]");
+        until("document.querySelectorAll('.ayah').length===7");
+        tap("[data-reader-preset=arabic]");
+        tap("#quran-play");
+        SystemClock.sleep(2200);
+        onView(withText("Allow audio")).perform(click());
+        until("JSON.parse(AkhlaqNative.status()).seconds>0.15");
+        SystemClock.sleep(1800);
+        instrumentation.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS);
+        SystemClock.sleep(3500);
+        instrumentation.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+        SystemClock.sleep(1300);
+        tap("#player-toggle");
+        until("!JSON.parse(AkhlaqNative.status()).playing");
+        tap("#player-close");
+        tap("#reader-tools > summary");
+        tap("#native-downloads > summary");
+        tap("#native-download");
+        SystemClock.sleep(600);
+        instrumentation.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS);
+        SystemClock.sleep(2000);
+        instrumentation.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+        until("JSON.parse(AkhlaqNative.status()).downloads.completed>=7");
+        SystemClock.sleep(2500);
+    }
     @Test public void captureActualAndroidScreens() throws Exception {
         // These are emulator captures of real app content, with no fake bridge or sensor samples.
         route("home"); capture("01-today");
@@ -118,6 +191,10 @@ public class ReleaseSmokeTest {
         js("document.querySelector('#reader-focus').click()"); capture("02-quran-urdu");
         route("learn/hadith/5351"); until("document.querySelector('#hadith-list article .hadith-body')?.textContent.length>50"); capture("03-hadith");
         route("essentials/duas"); until("document.querySelector('#companion-content')?.textContent.length>50"); capture("04-duas");
+        route("learn/hadith"); until("document.querySelectorAll('#topic-cards button').length===23");
+        js("document.querySelector('#browse-topics').click()"); capture("05-topics");
+        route("practice"); until("!document.querySelector('#practice').hidden"); capture("06-practice");
+        route("dhikr"); until("!document.querySelector('#dhikr').hidden"); capture("07-dhikr");
     }
     private void capture(String name) throws Exception {
         js("window.scrollTo(0,0)"); SystemClock.sleep(700);

@@ -1,7 +1,8 @@
 name: Android device checks
 on:
   push:
-    branches: [android-standalone]
+    branches: [android-standalone, release/akhlaq-3.0.0]
+    paths-ignore: ['store/**', 'docs/**', '*.md', '.github/workflows/demo.yml', 'scripts/record-demo.sh']
   pull_request:
     branches: [android-standalone, enhance/qibla-hadith-2.9]
   workflow_dispatch:

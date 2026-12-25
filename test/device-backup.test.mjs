@@ -30,3 +30,8 @@ test('quota failure rolls back existing values and removes partially imported ne
   assert.throws(()=>restoreDeviceBackup(s,pack({'akhlaq.home.v1':{practice:false},'akhlaq.reader.v1':{bookmarks:[1]},'akhlaq.calendar.v1':{offset:1}})),/previous records were put back/);
   assert.equal(s.getItem('akhlaq.home.v1'),'{"practice":true}'); assert.equal(s.getItem('akhlaq.reader.v1'),null);assert.equal(s.getItem('unrelated'),'keep');
 });
+test('the 4 MB backup limit measures UTF-8 so multilingual files can be restored', () => {
+  const records = Object.fromEntries(Array.from({length:20},(_,i)=>['akhlaq.practice.v1.2026-12-'+String(i+1).padStart(2,'0'),{reflection:'ا'.repeat(110000)}]));
+  assert.ok(JSON.stringify(pack(records)).length < 4000000);
+  assert.throws(()=>validateDeviceBackup(pack(records)),/4 MB/);
+});

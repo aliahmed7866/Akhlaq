@@ -171,7 +171,7 @@
                 <div class="filter-fields">
                   <label class="field">Selection<select id="learn-scope"><option value="all">All narrations</option><option value="featured">Everyday selection · 12</option><option value="numbered">Numbered references</option></select></label>
                   <label class="field">Topic<select id="hadith-topic"><option value="">All topics</option></select></label>
-                  <label class="field">Publisher attribution<select id="hadith-attribution"><option value="">All attributions</option><option value="agreed">Bukhari &amp; Muslim</option><option value="bukhari">Bukhari listed</option><option value="parallel">Parallel reports</option><option value="different">Editions differ</option></select></label>
+                  <label class="field">Publisher attribution<select id="hadith-attribution"><option value="">All attributions</option><option value="agreed">Bukhari &amp; Muslim</option><option value="bukhari">Bukhari alone</option><option value="parallel">Parallel reports</option><option value="different">Editions differ</option></select></label>
                   <label class="field">Order<select id="hadith-order"><option value="">Suggested order</option><option value="id">HadeethEnc number</option><option value="book">Bukhari number first</option><option value="title">Title A–Z</option></select></label>
                   <label class="check-option"><input id="learn-saved-only" type="checkbox"> Saved hadiths only</label>
                   <button type="button" id="apply-filters">Show results</button>
@@ -192,7 +192,7 @@
       <div id="learn-stories" hidden><h2>Stories of the Prophets</h2><p>Brief English summaries of Quran passages. Open the cited verses to read the Arabic, English or Urdu in context.</p><div id="prophet-stories"></div></div>
       <details class="learning-method"><summary>Sources, editions &amp; accuracy</summary>
         <p id="learning-checked"></p>
-        <p>Arabic and translations are reproduced unchanged from HadeethEnc's official downloads, including publisher explanations and grading. The full library uses the publisher’s sahih grade and Bukhari attribution in both editions. Numbered references are separate cross-checks. The wording can include more than one report. Topics and short headings are Akhlaq’s reading aids. HadeethEnc IDs are publisher identifiers, not Bukhari numbers. Some records combine parallel narrations; this is not a complete Bukhari edition.</p>
+        <p>Arabic and translations are reproduced unchanged from HadeethEnc's official downloads, including publisher explanations and grading. Both editions grade the reports sahih. The attribution filter separates reports listed under Bukhari, those listed under Bukhari and Muslim, parallel reports and one where the editions differ. Only 48 Bukhari numbers have been independently checked. The wording can include more than one report. Topics and short headings are Akhlaq’s reading aids. HadeethEnc IDs are publisher identifiers, not Bukhari numbers. This selection covers part of Sahih al-Bukhari.</p>
         <p id="learning-notice"></p>
         <p>Source checking is not a guarantee that human translations or editorial summaries are error-free. No independent scholarly review of this app has been completed. Consult a qualified scholar for personal religious rulings.</p>
         <p>HadeethEnc permits free reuse under its conditions: preserve content, credit the publisher, retain version and transcript information, report corrections, keep editions updated, and avoid inappropriate advertising. <a href="https://hadeethenc.com/en" target="_blank" rel="noopener noreferrer">Publisher and reuse terms ↗</a></p>
@@ -514,6 +514,8 @@
         <p><a href="/privacy.html">Privacy policy</a> · <a href="/licenses.html">Open-source notices</a> · <a href="https://github.com/aliahmed7866/Akhlaq/issues" target="_blank" rel="noopener noreferrer">Report an issue publicly ↗</a> · <a href="mailto:totastudiosupport@gmail.com">Email support</a></p>
         <p class="muted">Quran → Sources lists text editions, audio providers and publisher notices. Compare calculated prayer times with your mosque. Keep the compass away from metal and calibrate it before use.</p>
         <div id="native-data-controls" hidden>
+          <button id="reset-audio-choice" type="button">Reset audio permission</button>
+          <p class="muted">Stop Quran playback, pause downloads and ask again before using audio. Saved recordings stay on your device.</p>
           <button id="erase-app-data" type="button">Erase my data…</button>
           <p class="muted">Delete this app’s local records and downloads. You’ll be asked to confirm. Save a full backup above first if needed.</p>
         </div>

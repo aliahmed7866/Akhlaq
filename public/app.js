@@ -30,6 +30,8 @@ if (window.AkhlaqNative?.version) {
 }
 if (window.AkhlaqNative?.eraseData) {
   byId('native-data-controls').hidden = false;
+  byId('reset-audio-choice').hidden = !window.AkhlaqNative.resetAudioChoice;
+  byId('reset-audio-choice').addEventListener('click', () => window.AkhlaqNative.resetAudioChoice?.());
   byId('erase-app-data').addEventListener('click', () => window.AkhlaqNative.eraseData());
 }
 const prayers = [

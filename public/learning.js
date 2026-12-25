@@ -379,7 +379,14 @@ export function setupLearning({ stored, save, today }) {
       } else {
         const open = link('', '#learn/hadith/' + h.id); open.className = 'hadith-open-link'; open.dataset.openHadith = h.id;
         open.append(node('span', topic.value || h.topics[0], 'hadith-tag'),title,node('span',refText,'hadith-meta'));
-        open.addEventListener('click', () => { browseFocus = h.id; });
+        open.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          browseFocus = h.id;
+          const previous = location.href;
+          history.pushState({akhlaqResults:true}, '', open.href);
+          dispatchEvent(new HashChangeEvent('hashchange', {oldURL:previous,newURL:location.href}));
+        });
         card.append(open);
       }
       const button = node('button',undefined,'save-report');
@@ -411,10 +418,17 @@ export function setupLearning({ stored, save, today }) {
       return card;
     }));
   }
-  get('hadith-back').addEventListener('click', () => { location.hash = '#learn/hadith'; });
+  get('hadith-back').addEventListener('click', () => {
+    if (history.state?.akhlaqResults) history.back();
+    else location.replace('#learn/hadith');
+  });
   for (const [id, delta] of [['hadith-read-previous', -1], ['hadith-read-next', 1]]) get(id).addEventListener('click', () => {
     const index = readerEntries.findIndex(h => h.id === selected), next = readerEntries[index + delta];
-    if (next) location.hash = '#learn/hadith/' + next.id;
+    if (next) {
+      const previous = location.href;
+      history.replaceState(history.state, '', '#learn/hadith/' + next.id);
+      dispatchEvent(new HashChangeEvent('hashchange', {oldURL:previous,newURL:location.href}));
+    }
   });
   function renderPractices() {
     get('practice-ideas').replaceChildren(...content.practices.map(p => {
@@ -471,7 +485,7 @@ export function setupLearning({ stored, save, today }) {
     const record = hadith.translations[preferences.language];
     const text = get('daily-hadith-text'); text.textContent = record.hadith_text;
     text.lang = preferences.language; text.dir = preferences.language === 'ur' ? 'rtl' : 'ltr';
-    get('daily-hadith-reference').textContent = 'Bukhari ' + hadith.bukhari + ' · HadeethEnc ' + hadith.id + ' · ' + collection.editions[preferences.language].version;
+    get('daily-hadith-reference').textContent = 'Bukhari ' + hadith.bukhari + ' (cross-reference) · HadeethEnc ' + hadith.id + ' · ' + collection.editions[preferences.language].version;
     get('daily-hadith-source').href = record.link;
     get('daily-hadith-open').href = '#learn/hadith/' + hadith.id;
     const practice = content.practices.find(p => p.id === preferences.routine) || content.practices[dailyIndex(today(), content.practices.length)];

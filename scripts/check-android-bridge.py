@@ -83,6 +83,11 @@ try:
         page.locator('#native-download').click()
         assert page.evaluate('commands.at(-1).action') == 'download'
         assert page.evaluate('commands.at(-1).verse') == 1
+        assert page.evaluate('commands.at(-1).mode') == 'arabic'
+        assert page.locator('#download-mode option').evaluate_all('items=>items.map(e=>e.value)') == ['arabic','both','english']
+        page.locator('#download-mode').select_option('both')
+        page.locator('#native-download').click()
+        assert page.evaluate('commands.at(-1).mode') == 'both'
         page.get_by_role('link',name='Qibla',exact=True).click()
         expect(page.locator('#compass')).to_be_disabled()
         page.context.grant_permissions(['geolocation'])

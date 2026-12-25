@@ -180,9 +180,30 @@ public class MainActivity extends Activity {
         return catalog.build(command.getInt("chapter"), command.getInt("verse"), mode,
             command.optBoolean("singleVerse", false), command.optString("part", QuranQueue.parts(mode).get(0)));
     }
+    private boolean audioPrompt;
+    private boolean confirmAudio(String action, JSONObject command) {
+        if (!(action.equals("play") && command.optBoolean("start", true))
+                && !action.equals("download") && !action.equals("resume")) return true;
+        var settings = getSharedPreferences("audio-access", MODE_PRIVATE);
+        if (settings.getBoolean("allowed", false)) return true;
+        if (audioPrompt || !visible || isFinishing() || isDestroyed()) return false;
+        audioPrompt = true;
+        new AlertDialog.Builder(this)
+            .setTitle("Allow online Quran audio?")
+            .setMessage("When you listen or download, Al Quran Cloud (Arabic), QuranEnc (English) or EveryAyah (Urdu) receives your IP address, the requested verses and connection details. This may reveal a religious interest. Mobile data charges may apply. Reading works offline. You can reset this choice in Settings.")
+            .setPositiveButton("Allow audio", (d, which) -> {
+                settings.edit().putBoolean("allowed", true).apply();
+                if (visible && !isFinishing()) execute(command);
+            })
+            .setNegativeButton("Cancel", null)
+            .setOnDismissListener(d -> audioPrompt = false)
+            .show();
+        return false;
+    }
     private void execute(JSONObject command) {
         try {
             String action = command.getString("action");
+            if (!confirmAudio(action, command)) return;
             if (action.equals("download")) {
                 if (!QuranQueue.downloadable(command.optString("mode"))) throw new IllegalArgumentException("Urdu audio is streaming only");
                 notifications();
@@ -281,6 +302,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String narrationStatus(){return NarrationService.state;}
         @JavascriptInterface public void narrate(String value){if(value==null||value.length()>40000)return;runOnUiThread(()->{try{JSONObject v=new JSONObject(value);String action=v.getString("action");Intent i=new Intent(MainActivity.this,NarrationService.class).setAction(action);if(action.equals("play")){notifications();if(controller!=null)controller.pause();i.putExtra("title",v.getString("title")).putExtra("id",v.getString("id")).putExtra("text",v.getString("text"));startForegroundService(i);}else if(action.equals("toggle"))startService(i);else if(action.equals("stop")){NarrationService.state="{}";stopService(i);}}catch(Exception ignored){}});}
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public void resetAudioChoice() {
+            runOnUiThread(() -> {
+                getSharedPreferences("audio-access", MODE_PRIVATE).edit().remove("allowed").apply();
+                pendingCommand = null;
+                if (controller != null) { controller.stop(); controller.clearMediaItems(); }
+                if (visible) {
+                    AudioStore.downloads(MainActivity.this).pauseDownloads();
+                    android.widget.Toast.makeText(MainActivity.this, "Audio stopped. Akhlaq will ask before playing or downloading again.", android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public void eraseData() {
             runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this)
                 .setTitle("Erase all Akhlaq data?")

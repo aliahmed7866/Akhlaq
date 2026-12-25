@@ -17,7 +17,7 @@ result=$?
 set -e
 adb logcat -d > android/app/build/device-evidence/logcat.txt
 adb shell dumpsys webviewupdate > android/app/build/device-evidence/webview.txt
-for name in 01-today 02-quran-urdu 03-hadith 04-duas; do
+for name in 01-today 02-quran-urdu 03-hadith 04-duas 05-topics 06-practice 07-dhikr; do
   adb exec-out run-as uk.akhlaq.app.preview cat "files/store-captures/$name.png" > "android/app/build/device-evidence/screenshots/$name.png" || true
 done
 python3 - "$result" <<'PY'
@@ -34,6 +34,6 @@ for path in sorted((root/'screenshots').glob('*.png')):
     captures.append({'file':path.name,'width':w,'height':h})
 report={'commit':os.getenv('GITHUB_SHA'),'api':subprocess.check_output(['adb','shell','getprop','ro.build.version.sdk'],text=True).strip(),'captureType':'Android emulator; actual bundled debug app; no fake bridge','testExitCode':int(sys.argv[1]),'network':'Wi-Fi and mobile data disabled during tests','screenshots':captures}
 (root/'evidence.json').write_text(json.dumps(report,indent=2)+'\n')
-if not int(sys.argv[1]): assert len(captures)==4, 'Missing store captures'
+if not int(sys.argv[1]): assert len(captures)==7, 'Missing store captures'
 PY
 exit "$result"
