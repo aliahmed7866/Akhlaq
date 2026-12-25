@@ -1,0 +1,23 @@
+name: Compare publisher editions
+on:
+  push:
+    branches: [release/akhlaq-3.0.0]
+    paths: [scripts/compare-editions.py, .github/workflows/edition-check.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/compare-editions.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publisher-comparison
+          path: edition-review/
+          retention-days: 3
+          if-no-files-found: error
